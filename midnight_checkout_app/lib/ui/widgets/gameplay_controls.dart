@@ -173,7 +173,9 @@ class _GameplayControlsDeckState extends State<GameplayControlsDeck> {
                             : '1',
                     active: snap.sprintState == UiSprintState.armed ||
                         snap.sprintState == UiSprintState.secondStep,
-                    enabled: !disabled && !snap.isSlowed && snap.canArmSprint,
+                    enabled: hauntedAbilitiesEnabled &&
+                        !snap.isSlowed &&
+                        snap.canArmSprint,
                     semanticLabel: AppStrings.of(widget.language).btnSprint,
                     onTap: widget.onArmSprint,
                   ),

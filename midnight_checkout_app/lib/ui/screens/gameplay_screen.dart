@@ -31,6 +31,7 @@ class GameplayScreen extends StatefulWidget {
     this.feedbackStream,
     this.victoryAnimation,
     this.defeatAnimation,
+    this.presentationPaused = false,
   });
 
   final UiBoardSnapshot snapshot;
@@ -40,6 +41,7 @@ class GameplayScreen extends StatefulWidget {
   final Stream<UiFeedbackEvent>? feedbackStream;
   final Animation<double>? victoryAnimation;
   final Animation<double>? defeatAnimation;
+  final bool presentationPaused;
 
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
@@ -240,7 +242,9 @@ class _GameplayScreenState extends State<GameplayScreen>
                                 playerFacing: _motion.facing,
                                 playerWalkCycle:
                                     _motion.moving ? _motion.walkCycle : null,
-                                ghostElapsedMs: snap.elapsedMs +
+                                ghostElapsedMs: (snap.isTwoPhase
+                                        ? snap.hauntedElapsedMs
+                                        : snap.elapsedMs) +
                                     _ghostFrameClock.elapsedMilliseconds,
                                 ghostIdlePhase: _ghostIdleController.value,
                                 wallBumpDirection: _bumpDirection,
@@ -320,6 +324,7 @@ class _GameplayScreenState extends State<GameplayScreen>
           if (snap.isTwoPhase && snap.phase == UiShiftPhase.glitchPending)
             TwoPhaseGlitchOverlay(
               reduceMotion: widget.settings.reduceMotion,
+              paused: widget.presentationPaused,
               language: widget.settings.language,
               onComplete: () =>
                   widget.callbacks.onCompleteGlitchTransition?.call(),
@@ -330,6 +335,7 @@ class _GameplayScreenState extends State<GameplayScreen>
             TwoPhaseLiberationOverlay(
               ghostId: snap.ghostId!,
               reduceMotion: widget.settings.reduceMotion,
+              paused: widget.presentationPaused,
               language: widget.settings.language,
               onComplete: () => widget.callbacks.onCompleteLiberation?.call(),
               onSkip: () => widget.callbacks.onSkipLiberation?.call(),
@@ -591,6 +597,138 @@ class _OrderStatusBanner extends StatelessWidget {
     final noticeText =
         snapshot.isTwoPhase ? tr.localizeNotice(snapshot.notice) : null;
 
+    if (snapshot.isTwoPhase) {
+      final orderHeader = snapshot.phase == UiShiftPhase.normal
+          ? tr.livingOrderTitle.toUpperCase()
+          : tr.hauntedOrderTitle.toUpperCase();
+      return IgnorePointer(
+        // Strictly non-blocking so the banner never intercepts taps/swipes (GDD §7)
+        child: GlassSurface(
+          key: const Key('order_status_banner'),
+          borderRadius: 14,
+          fillOpacity: 0.78,
+          rimColor: (hasEarlyExit || noticeText != null)
+              ? AppColors.gold
+              : AppColors.mint.withValues(alpha: 0.65),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(
+                    '$orderHeader:',
+                    style: AppTypography.heading(11, color: AppColors.mint),
+                  ),
+                  for (final item in snapshot.items)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: item.collected
+                            ? const Color(0x441A4D3E)
+                            : const Color(0x66122936),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: item.collected
+                              ? AppColors.mint
+                              : AppColors.gold.withValues(alpha: 0.75),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          McAssetImage(
+                            UiAssets.itemIcon(item.assetKey),
+                            width: 16,
+                            height: 16,
+                            fallback: Icon(
+                              item.collected
+                                  ? Icons.check_circle
+                                  : Icons.shopping_basket_outlined,
+                              size: 14,
+                              color: item.collected
+                                  ? AppColors.mint
+                                  : AppColors.goldLight,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            tr.skuName(item.assetKey),
+                            style: AppTypography.heading(
+                              11,
+                              color: item.collected
+                                  ? AppColors.mutedText
+                                  : AppColors.goldLight,
+                            ).copyWith(
+                              decoration: item.collected
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                          if (item.collected) ...<Widget>[
+                            const SizedBox(width: 3),
+                            const Icon(Icons.check,
+                                size: 12, color: AppColors.mint),
+                          ],
+                        ],
+                      ),
+                    ),
+                  if (snapshot.isSlowed)
+                    Container(
+                      key: const Key('slow_status_badge'),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.puddleFill,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        tr.badgeSlowed,
+                        style:
+                            AppTypography.heading(10, color: AppColors.light),
+                      ),
+                    ),
+                ],
+              ),
+              if (snapshot.wishPocket != null &&
+                  snapshot.ghostId != null) ...<Widget>[
+                const SizedBox(height: 6),
+                _GhostWishHintRow(
+                  ghostId: snapshot.ghostId!,
+                  wish: snapshot.wishPocket!,
+                  language: language,
+                ),
+              ],
+              if (hasEarlyExit) ...<Widget>[
+                const SizedBox(height: 4),
+                Text(
+                  tr.hauntedCheckoutMissing(
+                    snapshot.earlyExitMissingSkus.length,
+                    tr.localizeSkuList(snapshot.earlyExitMissingSkus),
+                  ),
+                  key: const Key('early_exit_banner_text'),
+                  style: AppTypography.heading(11, color: AppColors.goldLight),
+                ),
+              ] else if (noticeText != null) ...<Widget>[
+                const SizedBox(height: 4),
+                Text(
+                  noticeText,
+                  key: const Key('two_phase_notice_text'),
+                  style: AppTypography.heading(11, color: AppColors.goldLight),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     return IgnorePointer(
       // Strictly non-blocking so the banner never intercepts taps/swipes (GDD §7)
       child: GlassSurface(
@@ -693,6 +831,127 @@ class _OrderStatusBanner extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Displays `[Ghost Portrait] Ghost Name : [Wish Sprite] Wish Item Name`
+/// in Haunted Shift so the player immediately knows which item liberates the ghost.
+class _GhostWishHintRow extends StatelessWidget {
+  const _GhostWishHintRow({
+    required this.ghostId,
+    required this.wish,
+    required this.language,
+  });
+
+  final String ghostId;
+  final UiWishPocketState wish;
+  final UiLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = AppStrings.of(language);
+    final liberated = wish.liberated;
+    final carried = wish.carried;
+    final rimColor = liberated
+        ? AppColors.mint
+        : carried
+            ? const Color(0xFFFFD873)
+            : const Color(0xFFC59CFF);
+
+    return Wrap(
+      key: const Key('ghost_wish_hint_row'),
+      spacing: 6,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        // Ghost front-facing portrait cropped from cell (0,0) of the 4x3 ghost sheet
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: const Color(0x66221636),
+            shape: BoxShape.circle,
+            border: Border.all(color: rimColor, width: 1.2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: ClipRect(
+            child: Align(
+              alignment: Alignment.topLeft,
+              widthFactor: 0.25,
+              heightFactor: 1 / 3,
+              child: FractionallySizedBox(
+                widthFactor: 4.0,
+                heightFactor: 3.0,
+                child: Image.asset(
+                  UiAssets.twoPhaseGhostSheet(ghostId),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.visibility_rounded,
+                    size: 14,
+                    color: Color(0xFFC59CFF),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Text(
+          '${tr.ghostName(ghostId).toUpperCase()}:',
+          style: AppTypography.heading(11, color: const Color(0xFFD5B8FF)),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: liberated
+                ? const Color(0x441A4D3E)
+                : carried
+                    ? const Color(0x664D340E)
+                    : const Color(0x55221636),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: rimColor.withValues(alpha: 0.85), width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Image.asset(
+                UiAssets.wishSprite(wish.wishId),
+                width: 17,
+                height: 17,
+                errorBuilder: (_, __, ___) => const Icon(
+                  Icons.auto_awesome,
+                  size: 14,
+                  color: Color(0xFFFFD873),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                tr.wishName(wish.wishId),
+                style: AppTypography.heading(
+                  11,
+                  color: liberated
+                      ? AppColors.mutedText
+                      : carried
+                          ? const Color(0xFFFFE59A)
+                          : AppColors.light,
+                ).copyWith(
+                  decoration: liberated
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
+                ),
+              ),
+              if (liberated) ...<Widget>[
+                const SizedBox(width: 3),
+                const Icon(Icons.check, size: 12, color: AppColors.mint),
+              ] else if (carried) ...<Widget>[
+                const SizedBox(width: 4),
+                const Icon(Icons.auto_awesome,
+                    size: 12, color: Color(0xFFFFD873)),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

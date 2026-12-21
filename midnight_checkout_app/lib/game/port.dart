@@ -155,8 +155,12 @@ class StoreGamePort implements GamePort {
           }
           final current = tp.snapshot, previous = view.value.activeSnapshot;
           if (previous != null &&
-              tp.phase == UiShiftPhase.normal &&
-              current.elapsedMs ~/ 1000 == previous.elapsedMs ~/ 1000) {
+              !tp.patrolDue &&
+              !tp.contactDue &&
+              !tp.awarenessDue &&
+              current.elapsedMs ~/ 1000 == previous.elapsedMs ~/ 1000 &&
+              current.isSlowed == previous.isSlowed &&
+              current.puddles.length == previous.puddles.length) {
             return;
           }
           tickPending = true;
@@ -440,8 +444,12 @@ class StoreGamePort implements GamePort {
               levelTitle: s.levelTitle,
               steps: s.steps,
               elapsedMs: s.elapsedMs,
-              collectedItems: s.collectedCount,
-              totalItems: s.totalItems,
+              collectedItems: s.isTwoPhase && s.phase == UiShiftPhase.normal
+                  ? s.bagSlots.length
+                  : s.collectedCount,
+              totalItems: s.isTwoPhase && s.phase == UiShiftPhase.normal
+                  ? s.bagCapacity
+                  : s.totalItems,
               playerPos: s.playerPos,
             ),
     );
@@ -809,6 +817,17 @@ class StoreGamePort implements GamePort {
         if (result != null) _start(result!.levelNumber);
       case RetrySaveCommand():
         break;
+      case CompleteGlitchTransitionCommand() ||
+            CompleteLiberationCommand() ||
+            SkipLiberationCommand():
+        // A presentation can finish on the same frame the app is paused.
+        // Commit the boundary but leave the next phase paused in that case.
+        final tp = twoPhaseGame;
+        if (tp != null &&
+            route == UiScreenRoute.gameplay &&
+            (overlay == UiOverlayKind.none || overlay == UiOverlayKind.pause)) {
+          return _handleTwoPhaseGameplay(tp, c);
+        }
       default:
         if (route != UiScreenRoute.gameplay || overlay != UiOverlayKind.none) {
           return null;
@@ -841,9 +860,9 @@ class StoreGamePort implements GamePort {
           event = const GameFeedback(kind: UiFeedbackKind.itemReturned);
         }
       case CompleteGlitchTransitionCommand():
-        tp.completeGlitchTransition();
+        tp.completeGlitchTransition(keepPaused: overlay == UiOverlayKind.pause);
       case CompleteLiberationCommand() || SkipLiberationCommand():
-        tp.completeLiberation();
+        tp.completeLiberation(keepPaused: overlay == UiOverlayKind.pause);
       case WaitCommand():
         tp.waitTurn();
       case ArmSprintCommand():
@@ -880,7 +899,10 @@ class StoreGamePort implements GamePort {
       event = const GameFeedback(kind: UiFeedbackKind.earlyExitMissing);
     }
 
-    if (tp.won != null) _finishTwoPhase(tp.won!);
+    if (tp.won != null) {
+      _finishTwoPhase(tp.won!);
+      overlay = UiOverlayKind.none;
+    }
     return event;
   }
 

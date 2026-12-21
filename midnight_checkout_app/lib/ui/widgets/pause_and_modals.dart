@@ -86,8 +86,14 @@ class PauseOverlay extends StatelessWidget {
                       _PauseMetricPill(
                         iconName: 'basket',
                         label: tr.itemsPill(
-                          snapshot.collectedCount,
-                          snapshot.totalItems,
+                          snapshot.isTwoPhase &&
+                                  snapshot.phase == UiShiftPhase.normal
+                              ? snapshot.bagSlots.length
+                              : snapshot.collectedCount,
+                          snapshot.isTwoPhase &&
+                                  snapshot.phase == UiShiftPhase.normal
+                              ? snapshot.bagCapacity
+                              : snapshot.totalItems,
                         ),
                       ),
                     ],

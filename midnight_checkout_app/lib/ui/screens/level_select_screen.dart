@@ -14,7 +14,6 @@ const _violet = Color(0xffad8ad8);
 const _brass = Color(0xffe9b477);
 const _text = Color(0xffe1ebe9);
 const _muted = Color(0xffabbbbc);
-const _titleFont = 'Creepster';
 const _bodyFont = 'Creepster';
 
 class LevelSelectScreen extends StatefulWidget {
@@ -41,7 +40,7 @@ class LevelSelectScreen extends StatefulWidget {
 }
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
-  String? _lockedHint;
+  int? _lockedLevelNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -113,16 +112,18 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontFamily: _bodyFont, fontSize: 15, color: _muted)),
-                  if (_lockedHint != null)
+                  if (_lockedLevelNumber != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(3, 6, 3, 3),
                       child: Semantics(
                           liveRegion: true,
                           child: Text(
-                            _lockedHint!,
+                            AppStrings.of(widget.language)
+                                .lockedNotice(_lockedLevelNumber!),
                             key: const Key('locked_level_notice'),
-                            style: const TextStyle(
-                                fontFamily: _bodyFont,
+                            style: TextStyle(
+                                fontFamily:
+                                    AppTypography.fontFor(widget.language),
                                 fontSize: 14,
                                 color: _brass),
                           )),
@@ -144,9 +145,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         language: widget.language,
                         onTap: () {
                           if (!level.unlocked) {
-                            setState(() => _lockedHint =
-                                AppStrings.of(widget.language)
-                                    .lockedNotice(level.levelNumber));
+                            setState(() => _lockedLevelNumber = level.levelNumber);
                           } else if (!widget.isRecordsView) {
                             widget.onSelectLevel(level.levelNumber);
                           }

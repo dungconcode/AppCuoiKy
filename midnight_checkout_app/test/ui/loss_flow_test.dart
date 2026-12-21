@@ -25,25 +25,41 @@ class _TestDatabase implements Database {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+Future<StoreGamePort> _startShift(WidgetTester tester) async {
+  final port = StoreGamePort()
+    ..twoPhasePack = TwoPhaseLevelPack.parseAndValidate(
+      jsonDecode(File('assets/data/two_phase_levels.json').readAsStringSync())
+          as Map<String, dynamic>,
+    )
+    ..maps = (jsonDecode(
+      File('assets/data/preview_levels.json').readAsStringSync(),
+    ) as List)
+        .cast<Map<String, dynamic>>()
+    ..db = _TestDatabase()
+    ..ready = true;
+  addTearDown(port.events.close);
+  await tester.binding.setSurfaceSize(const Size(360, 780));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await port.dispatch(const StartLevelCommand(1));
+  return port;
+}
+
+Future<void> _deliverCorrectOrder(StoreGamePort port) async {
+  for (final step in 'DDDRRRRDRRUDLLLLUUUU'.split('')) {
+    await port.dispatch(MoveCommand(switch (step) {
+      'D' => UiDirection.down,
+      'R' => UiDirection.right,
+      'L' => UiDirection.left,
+      _ => UiDirection.up,
+    }));
+  }
+  expect(port.view.value.activeSnapshot!.phase, UiShiftPhase.glitchPending);
+}
+
 void main() {
   testWidgets('full wrong bag plays death before Retry starts a fresh shift',
       (tester) async {
-    final port = StoreGamePort()
-      ..twoPhasePack = TwoPhaseLevelPack.parseAndValidate(
-        jsonDecode(File('assets/data/two_phase_levels.json').readAsStringSync())
-            as Map<String, dynamic>,
-      )
-      ..maps = (jsonDecode(
-        File('assets/data/preview_levels.json').readAsStringSync(),
-      ) as List)
-          .cast<Map<String, dynamic>>()
-      ..db = _TestDatabase()
-      ..ready = true;
-    addTearDown(port.events.close);
-    await tester.binding.setSurfaceSize(const Size(360, 780));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    await port.dispatch(const StartLevelCommand(1));
+    final port = await _startShift(tester);
     final firstRun = port.view.value.activeSnapshot!.runId;
     // Pick up milk, return via spawn to get bento, then submit both at E.
     for (final direction in [
@@ -86,5 +102,48 @@ void main() {
     expect(fresh.steps, 0);
     expect(find.byKey(retry), findsNothing);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Signal Lost pauses the game clock and then gives control back',
+      (tester) async {
+    final port = await _startShift(tester);
+    final runId = port.view.value.activeSnapshot!.runId;
+    await tester.pumpWidget(MidnightApp(port: port));
+    await _deliverCorrectOrder(port);
+    const glitchKey = Key('two_phase_glitch_overlay');
+    await tester.pump();
+    expect(find.byKey(glitchKey), findsOneWidget);
+    final pending = port.view.value.activeSnapshot!;
+    expect(pending.isPaused, isTrue);
+    expect(pending.inputLocked, isTrue);
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(port.view.value.activeSnapshot!.elapsedMs, pending.elapsedMs);
+    await tester.pump(const Duration(milliseconds: 100));
+    await port.tail;
+    await tester.pump();
+    final haunted = port.view.value.activeSnapshot!;
+    expect(find.byKey(glitchKey), findsNothing);
+    expect(haunted.phase, UiShiftPhase.haunted);
+    expect(haunted.runId, runId);
+    expect(haunted.playerPos, pending.playerPos);
+    expect(haunted.ghosts, hasLength(1));
+    expect(haunted.inputLocked, isFalse);
+    await port.dispatch(const MoveCommand(UiDirection.down));
+    expect(port.view.value.activeSnapshot!.hauntedSteps, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a pause racing the transition leaves the haunted run resumable',
+      (tester) async {
+    final port = await _startShift(tester);
+    await _deliverCorrectOrder(port);
+    await port.dispatch(const AppBackgroundedCommand());
+    await port.dispatch(const CompleteGlitchTransitionCommand());
+    final paused = port.view.value.activeSnapshot!;
+    expect(port.view.value.overlay, UiOverlayKind.pause);
+    expect(paused.phase, UiShiftPhase.haunted);
+    expect(paused.inputLocked, isTrue);
+    await port.dispatch(const ResumeCommand());
+    expect(port.view.value.activeSnapshot!.inputLocked, isFalse);
   });
 }

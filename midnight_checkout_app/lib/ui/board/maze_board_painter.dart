@@ -355,6 +355,16 @@ class MazeBoardPainter extends CustomPainter {
     if (snapshot.isTwoPhase) {
       final boardRect = Rect.fromLTWH(0, 0, cellSize * n, cellSize * n);
       _drawTwoPhaseLighting(canvas, boardRect);
+      if (defeatProgress != null &&
+          snapshot.phase == UiShiftPhase.lostCustomerDemon) {
+        _drawDemonTransformSequence(
+          canvas,
+          boardRect,
+          exitRect,
+          playerRect,
+          defeatProgress!.clamp(0.0, 1.0),
+        );
+      }
     }
   }
 
@@ -1189,6 +1199,75 @@ class MazeBoardPainter extends CustomPainter {
           colors: <Color>[Color(0x0007121E), Color(0x66120B24)],
         ).createShader(boardRect);
         canvas.drawRect(boardRect, Paint()..shader = grad);
+      }
+    }
+  }
+
+  void _drawDemonTransformSequence(
+    Canvas canvas,
+    Rect boardRect,
+    Rect exitRect,
+    Rect playerRect,
+    double progress,
+  ) {
+    // 8-frame demon_counter_transform.png (4x2 of 256x256) behind E.
+    final demonSheet = atlas?.demonTransform;
+    final demonDst = exitRect
+        .shift(Offset(0, -exitRect.height * 0.42))
+        .inflate(exitRect.width * (0.2 + 0.35 * progress));
+    if (demonSheet != null) {
+      final frame = (progress * 8).floor().clamp(0, 7);
+      final col = frame % 4;
+      final row = frame ~/ 4;
+      final cellW = demonSheet.width / 4.0;
+      final cellH = demonSheet.height / 2.0;
+      canvas.drawImageRect(
+        demonSheet,
+        Rect.fromLTWH(col * cellW, row * cellH, cellW, cellH),
+        demonDst,
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+    } else {
+      canvas.drawCircle(
+        demonDst.center,
+        demonDst.width * 0.36,
+        Paint()..color = const Color(0xCC2B0B2E),
+      );
+    }
+
+    // 2-frame linh_demon_recoil.png (2x1 of 256x256) recoiling at Linh's cell.
+    final recoilSheet = atlas?.linhDemonRecoil;
+    if (recoilSheet != null) {
+      final rFrame = progress < 0.45 ? 0 : 1;
+      final cellW = recoilSheet.width / 2.0;
+      canvas.drawImageRect(
+        recoilSheet,
+        Rect.fromLTWH(rFrame * cellW, 0, cellW, recoilSheet.height.toDouble()),
+        playerRect.inflate(playerRect.width * 0.12),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+    }
+
+    // Final silhouette lunge matte sweeping over board (0.55..1.0).
+    if (progress > 0.5) {
+      final lungeAlpha = ((progress - 0.5) * 2.0).clamp(0.0, 1.0);
+      final matte = atlas?.demonLungeMatte;
+      if (matte != null) {
+        canvas.drawImageRect(
+          matte,
+          Rect.fromLTWH(0, 0, matte.width.toDouble(), matte.height.toDouble()),
+          boardRect,
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = Color.fromRGBO(255, 255, 255, lungeAlpha),
+        );
+      } else {
+        canvas.drawRect(
+          boardRect,
+          Paint()
+            ..color = const Color(0xFF0A0514)
+                .withValues(alpha: lungeAlpha * 0.85),
+        );
       }
     }
   }

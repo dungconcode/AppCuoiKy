@@ -427,50 +427,86 @@ class _BagSlotChip extends StatelessWidget {
 }
 
 /// 1.0 s (0.35 s reduced motion) CCTV glitch transition overlay.
+/// Slices the 2x2 `cctv_glitch_atlas.png` frame-by-frame and pauses cleanly if an overlay opens.
 class TwoPhaseGlitchOverlay extends StatefulWidget {
   const TwoPhaseGlitchOverlay({
     super.key,
     required this.reduceMotion,
     required this.language,
     required this.onComplete,
+    this.paused = false,
   });
 
   final bool reduceMotion;
   final UiLanguage language;
   final VoidCallback onComplete;
+  final bool paused;
 
   @override
   State<TwoPhaseGlitchOverlay> createState() => _TwoPhaseGlitchOverlayState();
 }
 
 class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
-  Timer? _timer;
+  Timer? _frameTimer;
+  Timer? _doneTimer;
+  final Stopwatch _elapsed = Stopwatch();
   int _frame = 0;
+  bool _completed = false;
+
+  int get _totalMs => widget.reduceMotion ? 350 : 1000;
 
   @override
   void initState() {
     super.initState();
-    final totalMs = widget.reduceMotion ? 350 : 1000;
+    _syncTimers();
+  }
+
+  @override
+  void didUpdateWidget(covariant TwoPhaseGlitchOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.paused != widget.paused) {
+      _syncTimers();
+    }
+  }
+
+  void _syncTimers() {
+    if (_completed) return;
+    if (widget.paused) {
+      _elapsed.stop();
+      _frameTimer?.cancel();
+      _doneTimer?.cancel();
+      return;
+    }
+    _elapsed.start();
+    final remaining = (_totalMs - _elapsed.elapsedMilliseconds).clamp(0, _totalMs);
+    _doneTimer?.cancel();
+    _doneTimer = Timer(Duration(milliseconds: remaining), () {
+      if (mounted && !_completed && !widget.paused) {
+        _completed = true;
+        widget.onComplete();
+      }
+    });
     if (!widget.reduceMotion) {
-      _timer = Timer.periodic(const Duration(milliseconds: 220), (t) {
-        if (!mounted) return;
+      _frameTimer?.cancel();
+      _frameTimer = Timer.periodic(const Duration(milliseconds: 220), (_) {
+        if (!mounted || widget.paused) return;
         setState(() => _frame = (_frame + 1) % 4);
       });
     }
-    Future<void>.delayed(Duration(milliseconds: totalMs), () {
-      if (mounted) widget.onComplete();
-    });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _frameTimer?.cancel();
+    _doneTimer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final tr = AppStrings.of(widget.language);
+    final alignX = _frame % 2 == 0 ? -1.0 : 1.0;
+    final alignY = _frame < 2 ? -1.0 : 1.0;
     return AbsorbPointer(
       child: Container(
         key: const Key('two_phase_glitch_overlay'),
@@ -480,11 +516,22 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
           children: <Widget>[
             if (!widget.reduceMotion)
               Opacity(
-                opacity: 0.55,
-                child: Image.asset(
-                  UiAssets.cctvGlitchAtlas,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                opacity: 0.62,
+                child: ClipRect(
+                  child: Align(
+                    alignment: Alignment(alignX, alignY),
+                    widthFactor: 0.5,
+                    heightFactor: 0.5,
+                    child: FractionallySizedBox(
+                      widthFactor: 2.0,
+                      heightFactor: 2.0,
+                      child: Image.asset(
+                        UiAssets.cctvGlitchAtlas,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             Center(
@@ -521,6 +568,7 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
 }
 
 /// 1.2 s (0.45 s reduced motion) Ghost Liberation handover caption + Skip button.
+/// Pauses its auto-complete timer if an overlay opens so it can never soft-lock.
 class TwoPhaseLiberationOverlay extends StatefulWidget {
   const TwoPhaseLiberationOverlay({
     super.key,
@@ -529,6 +577,7 @@ class TwoPhaseLiberationOverlay extends StatefulWidget {
     required this.language,
     required this.onComplete,
     required this.onSkip,
+    this.paused = false,
   });
 
   final String ghostId;
@@ -536,6 +585,7 @@ class TwoPhaseLiberationOverlay extends StatefulWidget {
   final UiLanguage language;
   final VoidCallback onComplete;
   final VoidCallback onSkip;
+  final bool paused;
 
   @override
   State<TwoPhaseLiberationOverlay> createState() =>
@@ -544,14 +594,37 @@ class TwoPhaseLiberationOverlay extends StatefulWidget {
 
 class _TwoPhaseLiberationOverlayState extends State<TwoPhaseLiberationOverlay> {
   Timer? _timer;
+  final Stopwatch _elapsed = Stopwatch();
   bool _completed = false;
+
+  int get _totalMs => widget.reduceMotion ? 450 : 1200;
 
   @override
   void initState() {
     super.initState();
-    final ms = widget.reduceMotion ? 450 : 1200;
-    _timer = Timer(Duration(milliseconds: ms), () {
-      if (mounted && !_completed) {
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant TwoPhaseLiberationOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.paused != widget.paused) {
+      _syncTimer();
+    }
+  }
+
+  void _syncTimer() {
+    if (_completed) return;
+    if (widget.paused) {
+      _elapsed.stop();
+      _timer?.cancel();
+      return;
+    }
+    _elapsed.start();
+    final remaining = (_totalMs - _elapsed.elapsedMilliseconds).clamp(0, _totalMs);
+    _timer?.cancel();
+    _timer = Timer(Duration(milliseconds: remaining), () {
+      if (mounted && !_completed && !widget.paused) {
         _completed = true;
         widget.onComplete();
       }
@@ -565,7 +638,7 @@ class _TwoPhaseLiberationOverlayState extends State<TwoPhaseLiberationOverlay> {
   }
 
   void _skip() {
-    if (_completed) return;
+    if (_completed || widget.paused) return;
     _completed = true;
     _timer?.cancel();
     widget.onSkip();

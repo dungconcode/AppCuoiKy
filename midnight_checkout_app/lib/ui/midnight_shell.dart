@@ -129,6 +129,7 @@ class _MidnightShellState extends State<MidnightShell> {
           atlas: _atlas,
           callbacks: cb,
           feedbackStream: widget.feedbackStream,
+          presentationPaused: s.overlay != UiOverlayKind.none,
         );
       case UiScreenRoute.caught:
         final result = s.lastResult;

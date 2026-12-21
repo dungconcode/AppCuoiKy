@@ -59,6 +59,9 @@ class _ShiftIntroScreenState extends State<ShiftIntroScreen>
   @override
   void didUpdateWidget(covariant ShiftIntroScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!oldWidget.enabled && widget.enabled) {
+      _leaving = false;
+    }
     if (oldWidget.enabled != widget.enabled) _syncPlayback();
   }
 

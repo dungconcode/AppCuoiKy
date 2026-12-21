@@ -115,6 +115,31 @@ class TwoPhaseSession {
 
   bool get isPaused => !_clock.isRunning;
 
+  bool get patrolDue =>
+      phase == UiShiftPhase.haunted &&
+      !isPaused &&
+      won == null &&
+      _ghost != null &&
+      !ghostLiberated &&
+      hauntedElapsedMs >= _ghost!.nextMoveAt;
+
+  bool get contactDue =>
+      phase == UiShiftPhase.haunted &&
+      !isPaused &&
+      won == null &&
+      _ghost != null &&
+      !ghostLiberated &&
+      _isContact(_playerPos, _ghost!.positionAt(hauntedElapsedMs));
+
+  bool get awarenessDue =>
+      phase == UiShiftPhase.haunted &&
+      !isPaused &&
+      won == null &&
+      _ghost != null &&
+      !ghostLiberated &&
+      _ghost!.mode == UiGhostMode.patrol &&
+      _ghostSeesPlayer(_ghost!);
+
   int get stars {
     if (won != true) return 0;
     if (!ghostLiberated) return 1;

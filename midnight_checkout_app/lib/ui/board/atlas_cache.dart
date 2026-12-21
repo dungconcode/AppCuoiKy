@@ -140,86 +140,107 @@ class BoardAtlasBundle {
       // Fall back to vector rendering when atlas metadata is absent.
     }
 
-    final atlasImage = await tryLoadImage(UiAssets.storeAtlasImage);
-    final floorBasic = await tryLoadImage(UiAssets.floorBasic);
-    final floorVariant = await tryLoadImage(UiAssets.floorVariant);
-    final puddleImage = await tryLoadImage(UiAssets.vfxPuddle);
-    final shimmerImage = await tryLoadImage(UiAssets.vfxInvisibleShimmer);
+    // Decode base environment + atlas + portals + two-phase sheets concurrently
+    // to eliminate cold-start frame drops from 48 sequential awaits.
+    final coreFutures = Future.wait<ui.Image?>([
+      tryLoadImage(UiAssets.storeAtlasImage),
+      tryLoadImage(UiAssets.floorBasic),
+      tryLoadImage(UiAssets.floorVariant),
+      tryLoadImage(UiAssets.vfxPuddle),
+      tryLoadImage(UiAssets.vfxInvisibleShimmer),
+      tryLoadImage(UiAssets.demonCounterTransform),
+      tryLoadImage(UiAssets.linhHandover),
+      tryLoadImage(UiAssets.linhDemonRecoil),
+      tryLoadImage(UiAssets.lightingNormal),
+      tryLoadImage(UiAssets.lightingHaunted),
+      tryLoadImage(UiAssets.cctvGlitchAtlas),
+      tryLoadImage(UiAssets.demonLungeMatte),
+      tryLoadImage(UiAssets.liberationParticlesAtlas),
+      tryLoadImage(UiAssets.wishPickupRing),
+      tryLoadImage(UiAssets.ghostAlertBurst),
+    ]);
 
-    final wallMasks = <int, ui.Image>{};
-    for (var mask = 0; mask < 16; mask++) {
-      final img = await tryLoadImage(UiAssets.wallMask(mask));
-      if (img != null) wallMasks[mask] = img;
-    }
+    const portalKeys = <String>['register', 'bell', 'hatch', 'office'];
+    const customerIds = <String>[
+      'customer01', 'customer02', 'customer03',
+      'customer04', 'customer05', 'customer06',
+    ];
+    const ghostIds = <String>[
+      'ghost01', 'ghost02', 'ghost03',
+      'ghost04', 'ghost05', 'ghost06',
+    ];
+    const wishIds = <String>[
+      'wishLighter', 'wishSealedWater', 'wishTowel',
+      'wishRaincoat', 'wishGiftNoodles', 'wishDeskKey',
+    ];
 
-    final openPortals = <String, ui.Image>{};
-    for (final key in const <String>['register', 'bell', 'hatch', 'office']) {
-      final img = await tryLoadImage(UiAssets.portalOpen(key));
-      if (img != null) openPortals[key] = img;
-    }
+    final wallFutures = Future.wait<ui.Image?>([
+      for (var mask = 0; mask < 16; mask++)
+        tryLoadImage(UiAssets.wallMask(mask)),
+    ]);
+    final portalFutures = Future.wait<ui.Image?>([
+      for (final key in portalKeys) tryLoadImage(UiAssets.portalOpen(key)),
+    ]);
+    final customerFutures = Future.wait<ui.Image?>([
+      for (final id in customerIds) tryLoadImage(UiAssets.customerSheet(id)),
+    ]);
+    final ghostFutures = Future.wait<ui.Image?>([
+      for (final id in ghostIds) tryLoadImage(UiAssets.twoPhaseGhostSheet(id)),
+    ]);
+    final wishFutures = Future.wait<ui.Image?>([
+      for (final id in wishIds) tryLoadImage(UiAssets.wishSprite(id)),
+    ]);
 
-    final customers = <String, ui.Image>{};
-    for (final id in const [
-      'customer01',
-      'customer02',
-      'customer03',
-      'customer04',
-      'customer05',
-      'customer06',
-    ]) {
-      final img = await tryLoadImage(UiAssets.customerSheet(id));
-      if (img != null) customers[id] = img;
-    }
+    final core = await coreFutures;
+    final wallImgs = await wallFutures;
+    final portalImgs = await portalFutures;
+    final customerImgs = await customerFutures;
+    final ghostImgs = await ghostFutures;
+    final wishImgs = await wishFutures;
 
-    final twoPhaseGhosts = <String, ui.Image>{};
-    for (final id in const [
-      'ghost01',
-      'ghost02',
-      'ghost03',
-      'ghost04',
-      'ghost05',
-      'ghost06',
-    ]) {
-      final img = await tryLoadImage(UiAssets.twoPhaseGhostSheet(id));
-      if (img != null) twoPhaseGhosts[id] = img;
-    }
-
-    final wishes = <String, ui.Image>{};
-    for (final id in const [
-      'wishLighter',
-      'wishSealedWater',
-      'wishTowel',
-      'wishRaincoat',
-      'wishGiftNoodles',
-      'wishDeskKey',
-    ]) {
-      final img = await tryLoadImage(UiAssets.wishSprite(id));
-      if (img != null) wishes[id] = img;
-    }
+    final wallMasks = <int, ui.Image>{
+      for (var mask = 0; mask < 16; mask++)
+        if (wallImgs[mask] != null) mask: wallImgs[mask]!,
+    };
+    final openPortals = <String, ui.Image>{
+      for (var i = 0; i < portalKeys.length; i++)
+        if (portalImgs[i] != null) portalKeys[i]: portalImgs[i]!,
+    };
+    final customers = <String, ui.Image>{
+      for (var i = 0; i < customerIds.length; i++)
+        if (customerImgs[i] != null) customerIds[i]: customerImgs[i]!,
+    };
+    final twoPhaseGhosts = <String, ui.Image>{
+      for (var i = 0; i < ghostIds.length; i++)
+        if (ghostImgs[i] != null) ghostIds[i]: ghostImgs[i]!,
+    };
+    final wishes = <String, ui.Image>{
+      for (var i = 0; i < wishIds.length; i++)
+        if (wishImgs[i] != null) wishIds[i]: wishImgs[i]!,
+    };
 
     return BoardAtlasBundle(
-      atlasImage: atlasImage,
+      atlasImage: core[0],
       sprites: sprites,
       wallMasks: wallMasks,
-      floorBasic: floorBasic,
-      floorVariant: floorVariant,
-      puddleImage: puddleImage,
-      shimmerImage: shimmerImage,
+      floorBasic: core[1],
+      floorVariant: core[2],
+      puddleImage: core[3],
+      shimmerImage: core[4],
       openPortals: openPortals,
       customers: customers,
       twoPhaseGhosts: twoPhaseGhosts,
       wishes: wishes,
-      demonTransform: await tryLoadImage(UiAssets.demonCounterTransform),
-      linhHandover: await tryLoadImage(UiAssets.linhHandover),
-      linhDemonRecoil: await tryLoadImage(UiAssets.linhDemonRecoil),
-      lightingNormal: await tryLoadImage(UiAssets.lightingNormal),
-      lightingHaunted: await tryLoadImage(UiAssets.lightingHaunted),
-      cctvGlitchAtlas: await tryLoadImage(UiAssets.cctvGlitchAtlas),
-      demonLungeMatte: await tryLoadImage(UiAssets.demonLungeMatte),
-      liberationParticlesAtlas:
-          await tryLoadImage(UiAssets.liberationParticlesAtlas),
-      wishPickupRing: await tryLoadImage(UiAssets.wishPickupRing),
-      ghostAlertBurst: await tryLoadImage(UiAssets.ghostAlertBurst),
+      demonTransform: core[5],
+      linhHandover: core[6],
+      linhDemonRecoil: core[7],
+      lightingNormal: core[8],
+      lightingHaunted: core[9],
+      cctvGlitchAtlas: core[10],
+      demonLungeMatte: core[11],
+      liberationParticlesAtlas: core[12],
+      wishPickupRing: core[13],
+      ghostAlertBurst: core[14],
     );
   }
 }
