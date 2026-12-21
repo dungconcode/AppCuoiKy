@@ -1,0 +1,431 @@
+{
+  "player · front": {
+    "rect": [
+      2,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/player_reference.png"
+  },
+  "player · back": {
+    "rect": [
+      134,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/player_reference.png"
+  },
+  "player · left": {
+    "rect": [
+      266,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/player_reference.png"
+  },
+  "player · right": {
+    "rect": [
+      398,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/player_reference.png"
+  },
+  "ghost_01 · front": {
+    "rect": [
+      530,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_01_reference.png"
+  },
+  "ghost_01 · back": {
+    "rect": [
+      662,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_01_reference.png"
+  },
+  "ghost_01 · left": {
+    "rect": [
+      794,
+      2,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_01_reference.png"
+  },
+  "ghost_01 · right": {
+    "rect": [
+      2,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_01_reference.png"
+  },
+  "ghost_02 · front": {
+    "rect": [
+      134,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_02_reference.png"
+  },
+  "ghost_02 · back": {
+    "rect": [
+      266,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_02_reference.png"
+  },
+  "ghost_02 · left": {
+    "rect": [
+      398,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_02_reference.png"
+  },
+  "ghost_02 · right": {
+    "rect": [
+      530,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_02_reference.png"
+  },
+  "ghost_03 · front": {
+    "rect": [
+      662,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_03_reference.png"
+  },
+  "ghost_03 · back": {
+    "rect": [
+      794,
+      134,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_03_reference.png"
+  },
+  "ghost_03 · left": {
+    "rect": [
+      2,
+      266,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_03_reference.png"
+  },
+  "ghost_03 · right": {
+    "rect": [
+      134,
+      266,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.8125
+    ],
+    "source": "Characters/00_reference/ghost_03_reference.png"
+  },
+  "stock_dry_h": {
+    "rect": [
+      266,
+      266,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "03_environment/decorations/stock_dry_h.png"
+  },
+  "stock_dry_v": {
+    "rect": [
+      398,
+      266,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "03_environment/decorations/stock_dry_v.png"
+  },
+  "stock_chilled_h": {
+    "rect": [
+      530,
+      266,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "03_environment/decorations/stock_chilled_h.png"
+  },
+  "stock_chilled_v": {
+    "rect": [
+      662,
+      266,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "03_environment/decorations/stock_chilled_v.png"
+  },
+  "bento": {
+    "rect": [
+      794,
+      266,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_bento.png"
+  },
+  "water": {
+    "rect": [
+      2,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_water.png"
+  },
+  "milk": {
+    "rect": [
+      134,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_milk.png"
+  },
+  "battery": {
+    "rect": [
+      266,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_battery.png"
+  },
+  "bread": {
+    "rect": [
+      398,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_bread.png"
+  },
+  "noodles": {
+    "rect": [
+      530,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_noodles.png"
+  },
+  "tissues": {
+    "rect": [
+      662,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_tissues.png"
+  },
+  "flashlight": {
+    "rect": [
+      794,
+      398,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_flashlight.png"
+  },
+  "manager_key": {
+    "rect": [
+      2,
+      530,
+      96,
+      96
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source": "04_interactables/checkpoints/item_manager_key.png"
+  },
+  "register": {
+    "rect": [
+      134,
+      530,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.78
+    ],
+    "source": "04_interactables/portals/register_locked.png"
+  },
+  "bell": {
+    "rect": [
+      266,
+      530,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.78
+    ],
+    "source": "04_interactables/portals/bell_locked.png"
+  },
+  "hatch": {
+    "rect": [
+      398,
+      530,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.78
+    ],
+    "source": "04_interactables/portals/hatch_locked.png"
+  },
+  "office": {
+    "rect": [
+      530,
+      530,
+      128,
+      128
+    ],
+    "pivot": [
+      0.5,
+      0.78
+    ],
+    "source": "04_interactables/portals/office_locked.png"
+  }
+}

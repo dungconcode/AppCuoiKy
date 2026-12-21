@@ -1,0 +1,285 @@
+{
+  "map_version": "2.0",
+  "rules_version": "3.0",
+  "levels": [
+    {
+      "id": "level_01",
+      "levelNumber": 1,
+      "title": "The Shadowless Shopper",
+      "destination": "Checkout counter",
+      "exit": "register",
+      "deadline": 120,
+      "par_steps": 52,
+      "normal_baseline": 20,
+      "haunted_baseline": 24,
+      "customer_id": "customer01",
+      "customer_asset": "customer_01_night_guard.png",
+      "ghost_id": "ghost01",
+      "ghost_type": "normal",
+      "ghost_asset": "ghost_01_uncle_tu.png",
+      "wish_id": "wishLighter",
+      "wish_asset": "wish_01_brass_lighter.png",
+      "wish_pos": [4, 8],
+      "grid": [
+        "#########",
+        "#S.E#...#",
+        "#.#.###.#",
+        "#1#...#Q#",
+        "#.....#2#",
+        "#.#.G...#",
+        "#.#.#.#.#",
+        "#.......#",
+        "#########"
+      ],
+      "normal_order": [
+        {"instance_id": "s1_n_1", "digit": 1, "sku": "bento", "pos": [4, 2]},
+        {"instance_id": "s1_n_2", "digit": 2, "sku": "water", "pos": [5, 8]}
+      ],
+      "normal_decoys": [
+        {"instance_id": "s1_d_1", "sku": "milk", "pos": [2, 3]},
+        {"instance_id": "s1_d_2", "sku": "tissues", "pos": [8, 8]}
+      ],
+      "haunted_order": [
+        {"instance_id": "s1_h_1", "digit": 1, "sku": "bento", "pos": [4, 2]},
+        {"instance_id": "s1_h_2", "digit": 2, "sku": "water", "pos": [5, 8]}
+      ]
+    },
+    {
+      "id": "level_02",
+      "levelNumber": 2,
+      "title": "The Freezer Bell",
+      "destination": "Checkout counter",
+      "exit": "register",
+      "deadline": 150,
+      "par_steps": 68,
+      "normal_baseline": 22,
+      "haunted_baseline": 36,
+      "customer_id": "customer02",
+      "customer_asset": "customer_02_commuter.png",
+      "ghost_id": "ghost02",
+      "ghost_type": "invisible",
+      "ghost_asset": "ghost_02_mai.png",
+      "wish_id": "wishSealedWater",
+      "wish_asset": "wish_02_sealed_water_bottle.png",
+      "wish_pos": [6, 6],
+      "grid": [
+        "#########",
+        "#S..#..E#",
+        "#.#.#.#.#",
+        "#1#...#.#",
+        "#.#G#.#2#",
+        "#...#Q#.#",
+        "###.#.#.#",
+        "#3......#",
+        "#########"
+      ],
+      "normal_order": [
+        {"instance_id": "s2_n_1", "digit": 1, "sku": "milk", "pos": [4, 2]},
+        {"instance_id": "s2_n_2", "digit": 2, "sku": "battery", "pos": [5, 8]},
+        {"instance_id": "s2_n_3", "digit": 3, "sku": "bread", "pos": [8, 2]}
+      ],
+      "normal_decoys": [
+        {"instance_id": "s2_d_1", "sku": "noodles", "pos": [2, 3]},
+        {"instance_id": "s2_d_2", "sku": "water", "pos": [7, 6]}
+      ],
+      "haunted_order": [
+        {"instance_id": "s2_h_1", "digit": 1, "sku": "milk", "pos": [4, 2]},
+        {"instance_id": "s2_h_2", "digit": 2, "sku": "battery", "pos": [5, 8]},
+        {"instance_id": "s2_h_3", "digit": 3, "sku": "bread", "pos": [8, 2]}
+      ]
+    },
+    {
+      "id": "level_03",
+      "levelNumber": 3,
+      "title": "The Recipient Named Linh",
+      "destination": "Checkout counter",
+      "exit": "register",
+      "deadline": 180,
+      "par_steps": 68,
+      "normal_baseline": 24,
+      "haunted_baseline": 32,
+      "customer_id": "customer03",
+      "customer_asset": "customer_03_rain_courier.png",
+      "ghost_id": "ghost03",
+      "ghost_type": "water",
+      "ghost_asset": "ghost_03_hue.png",
+      "wish_id": "wishTowel",
+      "wish_asset": "wish_03_folded_towel.png",
+      "wish_pos": [8, 6],
+      "grid": [
+        "#########",
+        "#S..#..E#",
+        "###.#.#.#",
+        "#1..#.#2#",
+        "#.#...#.#",
+        "#.#.#G..#",
+        "#.#.#.#.#",
+        "#3..#Q.4#",
+        "#########"
+      ],
+      "normal_order": [
+        {"instance_id": "s3_n_1", "digit": 1, "sku": "noodles", "pos": [4, 2]},
+        {"instance_id": "s3_n_2", "digit": 2, "sku": "tissues", "pos": [4, 8]},
+        {"instance_id": "s3_n_3", "digit": 3, "sku": "flashlight", "pos": [8, 2]}
+      ],
+      "normal_decoys": [
+        {"instance_id": "s3_d_1", "sku": "bread", "pos": [2, 6]},
+        {"instance_id": "s3_d_2", "sku": "milk", "pos": [8, 8]},
+        {"instance_id": "s3_d_3", "sku": "battery", "pos": [7, 6]}
+      ],
+      "haunted_order": [
+        {"instance_id": "s3_h_1", "digit": 1, "sku": "noodles", "pos": [4, 2]},
+        {"instance_id": "s3_h_2", "digit": 2, "sku": "tissues", "pos": [4, 8]},
+        {"instance_id": "s3_h_3", "digit": 3, "sku": "flashlight", "pos": [8, 2]},
+        {"instance_id": "s3_h_4", "digit": 4, "sku": "water", "pos": [8, 8]}
+      ]
+    },
+    {
+      "id": "level_04",
+      "levelNumber": 4,
+      "title": "Stocktake at 03:00",
+      "destination": "Checkout counter",
+      "exit": "register",
+      "deadline": 180,
+      "par_steps": 68,
+      "normal_baseline": 22,
+      "haunted_baseline": 32,
+      "customer_id": "customer04",
+      "customer_asset": "customer_04_stock_clerk.png",
+      "ghost_id": "ghost04",
+      "ghost_type": "normal",
+      "ghost_asset": "ghost_04_madam_van.png",
+      "wish_id": "wishRaincoat",
+      "wish_asset": "wish_04_old_raincoat.png",
+      "wish_pos": [8, 4],
+      "grid": [
+        "#########",
+        "#S..#..E#",
+        "#.#.#.#.#",
+        "#1#...#2#",
+        "#...#.G.#",
+        "###.#.#.#",
+        "#3..#.#4#",
+        "#..Q...5#",
+        "#########"
+      ],
+      "normal_order": [
+        {"instance_id": "s4_n_1", "digit": 1, "sku": "bento", "pos": [4, 2]},
+        {"instance_id": "s4_n_2", "digit": 2, "sku": "milk", "pos": [4, 8]},
+        {"instance_id": "s4_n_3", "digit": 3, "sku": "battery", "pos": [7, 2]},
+        {"instance_id": "s4_n_4", "digit": 4, "sku": "noodles", "pos": [7, 8]}
+      ],
+      "normal_decoys": [
+        {"instance_id": "s4_d_1", "sku": "tissues", "pos": [2, 3]},
+        {"instance_id": "s4_d_2", "sku": "water", "pos": [7, 6]},
+        {"instance_id": "s4_d_3", "sku": "bread", "pos": [2, 7]}
+      ],
+      "haunted_order": [
+        {"instance_id": "s4_h_1", "digit": 1, "sku": "bento", "pos": [4, 2]},
+        {"instance_id": "s4_h_2", "digit": 2, "sku": "milk", "pos": [4, 8]},
+        {"instance_id": "s4_h_3", "digit": 3, "sku": "battery", "pos": [7, 2]},
+        {"instance_id": "s4_h_4", "digit": 4, "sku": "noodles", "pos": [7, 8]},
+        {"instance_id": "s4_h_5", "digit": 5, "sku": "tissues", "pos": [8, 8]}
+      ]
+    },
+    {
+      "id": "level_05",
+      "levelNumber": 5,
+      "title": "The Last Delivery",
+      "destination": "Checkout counter",
+      "exit": "register",
+      "deadline": 210,
+      "par_steps": 78,
+      "normal_baseline": 26,
+      "haunted_baseline": 36,
+      "customer_id": "customer05",
+      "customer_asset": "customer_05_truck_driver.png",
+      "ghost_id": "ghost05",
+      "ghost_type": "invisible",
+      "ghost_asset": "ghost_05_khai.png",
+      "wish_id": "wishGiftNoodles",
+      "wish_asset": "wish_05_gift_noodles.png",
+      "wish_pos": [6, 5],
+      "grid": [
+        "#########",
+        "#S.1#..E#",
+        "#.#.#.#.#",
+        "#2#...#3#",
+        "#.###.#.#",
+        "#...Q...#",
+        "###.#G#.#",
+        "#4.5#6..#",
+        "#########"
+      ],
+      "normal_order": [
+        {"instance_id": "s5_n_1", "digit": 1, "sku": "water", "pos": [2, 4]},
+        {"instance_id": "s5_n_2", "digit": 2, "sku": "bread", "pos": [4, 2]},
+        {"instance_id": "s5_n_3", "digit": 3, "sku": "battery", "pos": [4, 8]},
+        {"instance_id": "s5_n_4", "digit": 4, "sku": "flashlight", "pos": [8, 2]}
+      ],
+      "normal_decoys": [
+        {"instance_id": "s5_d_1", "sku": "milk", "pos": [2, 6]},
+        {"instance_id": "s5_d_2", "sku": "tissues", "pos": [8, 8]},
+        {"instance_id": "s5_d_3", "sku": "bento", "pos": [4, 4]}
+      ],
+      "haunted_order": [
+        {"instance_id": "s5_h_1", "digit": 1, "sku": "water", "pos": [2, 4]},
+        {"instance_id": "s5_h_2", "digit": 2, "sku": "bread", "pos": [4, 2]},
+        {"instance_id": "s5_h_3", "digit": 3, "sku": "battery", "pos": [4, 8]},
+        {"instance_id": "s5_h_4", "digit": 4, "sku": "flashlight", "pos": [8, 2]},
+        {"instance_id": "s5_h_5", "digit": 5, "sku": "milk", "pos": [8, 4]},
+        {"instance_id": "s5_h_6", "digit": 6, "sku": "noodles", "pos": [8, 6]}
+      ]
+    },
+    {
+      "id": "level_06",
+      "levelNumber": 6,
+      "title": "The Manager’s Key",
+      "destination": "Checkout counter",
+      "exit": "register",
+      "deadline": 240,
+      "par_steps": 78,
+      "normal_baseline": 22,
+      "haunted_baseline": 38,
+      "customer_id": "customer06",
+      "customer_asset": "customer_06_office_visitor.png",
+      "ghost_id": "ghost06",
+      "ghost_type": "normal",
+      "ghost_asset": "ghost_06_mr_lam.png",
+      "wish_id": "wishDeskKey",
+      "wish_asset": "wish_06_brass_desk_key.png",
+      "wish_pos": [6, 6],
+      "grid": [
+        "#########",
+        "#S.1#..E#",
+        "#.#.#.#.#",
+        "#2#...#3#",
+        "#.#G#.#.#",
+        "#4..#Q..#",
+        "###.#.#.#",
+        "#5.6...7#",
+        "#########"
+      ],
+      "normal_order": [
+        {"instance_id": "s6_n_1", "digit": 1, "sku": "bento", "pos": [2, 4]},
+        {"instance_id": "s6_n_2", "digit": 2, "sku": "water", "pos": [4, 2]},
+        {"instance_id": "s6_n_3", "digit": 3, "sku": "milk", "pos": [4, 8]},
+        {"instance_id": "s6_n_4", "digit": 4, "sku": "battery", "pos": [6, 2]}
+      ],
+      "normal_decoys": [
+        {"instance_id": "s6_d_1", "sku": "bread", "pos": [2, 3]},
+        {"instance_id": "s6_d_2", "sku": "flashlight", "pos": [8, 8]},
+        {"instance_id": "s6_d_3", "sku": "tissues", "pos": [8, 2]}
+      ],
+      "haunted_order": [
+        {"instance_id": "s6_h_1", "digit": 1, "sku": "bento", "pos": [2, 4]},
+        {"instance_id": "s6_h_2", "digit": 2, "sku": "water", "pos": [4, 2]},
+        {"instance_id": "s6_h_3", "digit": 3, "sku": "milk", "pos": [4, 8]},
+        {"instance_id": "s6_h_4", "digit": 4, "sku": "battery", "pos": [6, 2]},
+        {"instance_id": "s6_h_5", "digit": 5, "sku": "bread", "pos": [8, 2]},
+        {"instance_id": "s6_h_6", "digit": 6, "sku": "noodles", "pos": [8, 4]},
+        {"instance_id": "s6_h_7", "digit": 7, "sku": "manager_key", "pos": [8, 8]}
+      ]
+    }
+  ]
+}

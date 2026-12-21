@@ -1,0 +1,57 @@
+name: midnight_checkout
+description: Midnight Checkout
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  sqflite: ^2.4.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Creepster
+      fonts:
+        - asset: assets/fonts/Creepster-Regular.ttf
+    - family: GrenzeGotisch
+      fonts:
+        - asset: assets/fonts/GrenzeGotisch-Bold.ttf
+    - family: HorrorTitle
+      fonts:
+        - asset: assets/fonts/Creepster-Regular.ttf
+    - family: MysteryBody
+      fonts:
+        - asset: assets/fonts/GrenzeGotisch-Bold.ttf
+  assets:
+    - assets/backgrounds/
+    - assets/backgrounds/two_phase/
+    - assets/characters/two_phase/customers/
+    - assets/characters/two_phase/demon/
+    - assets/characters/two_phase/ghosts/
+    - assets/characters/two_phase/player/
+    - assets/data/
+    - assets/environment/floors/
+    - assets/fonts/BarlowCondensed-OFL.txt
+    - assets/fonts/CormorantGaramond-OFL.txt
+    - assets/environment/walls/
+    - assets/interactables/checkpoints/
+    - assets/interactables/portals/
+    - assets/interactables/two_phase/wishes/
+    - assets/sprites/
+    - assets/story/shift_01/
+    - assets/ui/badges/
+    - assets/ui/buttons/
+    - assets/ui/controls/
+    - assets/ui/icons/
+    - assets/ui/joystick/
+    - assets/ui/logo/
+    - assets/ui/panels/
+    - assets/ui/shift_cards/
+    - assets/ui/two_phase/
+    - assets/vfx/checkpoint/
+    - assets/vfx/interaction/
+    - assets/vfx/two_phase/

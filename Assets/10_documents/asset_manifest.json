@@ -1,0 +1,2377 @@
+{
+  "files": [
+    {
+      "file": "00_art_style_guide/color_palette.png",
+      "bytes": 25964,
+      "group": "00_art_style_guide",
+      "size": [
+        1440,
+        550
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/all_levels_completed.png",
+      "group": "01_screen_mockups",
+      "bytes": 1659479,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/best_results.png",
+      "bytes": 641849,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/caught.png",
+      "group": "01_screen_mockups",
+      "bytes": 1589167,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/confirm_exit.png",
+      "bytes": 218523,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/confirm_restart.png",
+      "bytes": 220234,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/continue_game.png",
+      "bytes": 248002,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/early_exit.png",
+      "bytes": 211615,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/gameplay_level_01.png",
+      "group": "01_screen_mockups",
+      "bytes": 221890,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/gameplay_level_02.png",
+      "group": "01_screen_mockups",
+      "bytes": 579324,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/gameplay_level_03.png",
+      "group": "01_screen_mockups",
+      "bytes": 650774,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/gameplay_level_04.png",
+      "group": "01_screen_mockups",
+      "bytes": 268895,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/gameplay_level_05.png",
+      "group": "01_screen_mockups",
+      "bytes": 827606,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/gameplay_level_06.png",
+      "group": "01_screen_mockups",
+      "bytes": 896073,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/level_complete.png",
+      "group": "01_screen_mockups",
+      "bytes": 1460956,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/level_selection.png",
+      "bytes": 640806,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/main_menu.png",
+      "group": "01_screen_mockups",
+      "bytes": 2172747,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/order_brief.png",
+      "bytes": 190444,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/pause_popup.png",
+      "group": "01_screen_mockups",
+      "bytes": 240873,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/save_error.png",
+      "bytes": 223168,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/settings.png",
+      "group": "01_screen_mockups",
+      "bytes": 242104,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "01_screen_mockups/splash_screen.png",
+      "bytes": 142844,
+      "group": "01_screen_mockups",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/decorations/stock_chilled_h.png",
+      "bytes": 986,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/decorations/stock_chilled_v.png",
+      "bytes": 1080,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/decorations/stock_dry_h.png",
+      "bytes": 984,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/decorations/stock_dry_v.png",
+      "bytes": 1080,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/floors/floor_basic.png",
+      "bytes": 389,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/floors/floor_checkpoint.png",
+      "bytes": 754,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/floors/floor_exit.png",
+      "bytes": 770,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/floors/floor_start.png",
+      "bytes": 752,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/floors/floor_variant.png",
+      "bytes": 420,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_00.png",
+      "bytes": 810,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_01.png",
+      "bytes": 808,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_02.png",
+      "bytes": 901,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_03.png",
+      "bytes": 900,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_04.png",
+      "bytes": 839,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_05.png",
+      "bytes": 838,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_06.png",
+      "bytes": 912,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_07.png",
+      "bytes": 911,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_08.png",
+      "bytes": 887,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_09.png",
+      "bytes": 885,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_10.png",
+      "bytes": 976,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_11.png",
+      "bytes": 965,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_12.png",
+      "bytes": 900,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_13.png",
+      "bytes": 897,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_14.png",
+      "bytes": 983,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "03_environment/walls/wall_mask_15.png",
+      "bytes": 984,
+      "group": "03_environment",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": false
+    },
+    {
+      "file": "04_interactables/checkpoints/item_battery.png",
+      "bytes": 5104,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_bento.png",
+      "bytes": 4416,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_bread.png",
+      "bytes": 6120,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_flashlight.png",
+      "bytes": 6254,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_manager_key.png",
+      "bytes": 2793,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_milk.png",
+      "bytes": 5239,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_noodles.png",
+      "bytes": 5855,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_tissues.png",
+      "bytes": 5599,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/checkpoints/item_water.png",
+      "bytes": 5903,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/bell_activating.png",
+      "bytes": 6292,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/bell_locked.png",
+      "bytes": 6294,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/bell_open.png",
+      "bytes": 6243,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/hatch_activating.png",
+      "bytes": 6012,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/hatch_locked.png",
+      "bytes": 6019,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/hatch_open.png",
+      "bytes": 6002,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/office_locked.png",
+      "bytes": 6336,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/register_activating.png",
+      "bytes": 6010,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/register_locked.png",
+      "bytes": 6010,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/portals/register_open.png",
+      "bytes": 6006,
+      "group": "04_interactables",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "04_interactables/spawn_points/spawn_marker.png",
+      "bytes": 556,
+      "group": "04_interactables",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/badges/badge.png",
+      "bytes": 1277,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/badges/manager_badge.png",
+      "bytes": 6417,
+      "group": "05_ui",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_direction_disabled.png",
+      "bytes": 776,
+      "group": "05_ui",
+      "size": [
+        160,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_direction_normal.png",
+      "bytes": 775,
+      "group": "05_ui",
+      "size": [
+        160,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_direction_pressed.png",
+      "bytes": 843,
+      "group": "05_ui",
+      "size": [
+        160,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_direction_selected.png",
+      "bytes": 773,
+      "group": "05_ui",
+      "size": [
+        160,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_primary_disabled.png",
+      "bytes": 956,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_primary_normal.png",
+      "bytes": 1091,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_primary_pressed.png",
+      "bytes": 1159,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_primary_selected.png",
+      "bytes": 1081,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_secondary_disabled.png",
+      "bytes": 1085,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_secondary_normal.png",
+      "bytes": 1084,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_secondary_pressed.png",
+      "bytes": 1156,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/btn_secondary_selected.png",
+      "bytes": 1082,
+      "group": "05_ui",
+      "size": [
+        512,
+        160
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/pause_leave.png",
+      "group": "05_ui",
+      "bytes": 1830,
+      "size": [
+        800,
+        113
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/pause_resume.png",
+      "group": "05_ui",
+      "bytes": 1872,
+      "size": [
+        800,
+        113
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/buttons/pause_secondary.png",
+      "group": "05_ui",
+      "bytes": 1795,
+      "size": [
+        800,
+        113
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/controls/dpad.png",
+      "bytes": 1272,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/controls/toggle_off.png",
+      "bytes": 1428,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/controls/toggle_on.png",
+      "bytes": 1453,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/hud/hud.png",
+      "bytes": 1272,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_back.png",
+      "bytes": 339,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_basket.png",
+      "bytes": 556,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_cancel.png",
+      "bytes": 503,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_check.png",
+      "bytes": 506,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_checkpoint.png",
+      "bytes": 556,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_close.png",
+      "bytes": 503,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_confirm.png",
+      "bytes": 506,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_down.png",
+      "bytes": 371,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_drop.png",
+      "bytes": 394,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_exit.png",
+      "bytes": 352,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_eye.png",
+      "bytes": 444,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_flag.png",
+      "bytes": 352,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_flashlight.png",
+      "bytes": 465,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_home.png",
+      "bytes": 369,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_left.png",
+      "bytes": 339,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_lock.png",
+      "bytes": 466,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_motion.png",
+      "bytes": 460,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_music_off.png",
+      "bytes": 503,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_music_on.png",
+      "bytes": 388,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_new_record.png",
+      "bytes": 461,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_next.png",
+      "bytes": 363,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_pause.png",
+      "bytes": 286,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_play.png",
+      "bytes": 363,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_record.png",
+      "bytes": 600,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_restart.png",
+      "bytes": 575,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_right.png",
+      "bytes": 363,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_save.png",
+      "bytes": 368,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_settings.png",
+      "bytes": 802,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_sound_off.png",
+      "bytes": 503,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_sound_on.png",
+      "bytes": 449,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_sprint.png",
+      "bytes": 462,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_star.png",
+      "bytes": 461,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_steps.png",
+      "bytes": 467,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_success.png",
+      "bytes": 506,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_timer.png",
+      "bytes": 600,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_trophy.png",
+      "bytes": 438,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_unlock.png",
+      "bytes": 471,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_up.png",
+      "bytes": 329,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_vibration_off.png",
+      "bytes": 503,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_vibration_on.png",
+      "bytes": 460,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_wait.png",
+      "bytes": 600,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/icons/icon_warning.png",
+      "bytes": 477,
+      "group": "05_ui",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/logo/app_icon.png",
+      "bytes": 81848,
+      "group": "05_ui",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": false
+    },
+    {
+      "file": "05_ui/logo/game_logo.png",
+      "bytes": 11978,
+      "group": "05_ui",
+      "size": [
+        980,
+        300
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/divider.png",
+      "bytes": 617,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/level_card.png",
+      "bytes": 1271,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/main.png",
+      "bytes": 1271,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/manager_certificate.png",
+      "bytes": 3055,
+      "group": "05_ui",
+      "size": [
+        914,
+        410
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/notification.png",
+      "bytes": 1276,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/overlay.png",
+      "bytes": 953,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/pause_glass_frame.png",
+      "group": "05_ui",
+      "bytes": 28742,
+      "size": [
+        972,
+        887
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/pause_title_plate.png",
+      "group": "05_ui",
+      "bytes": 3618,
+      "size": [
+        629,
+        153
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/popup.png",
+      "bytes": 1272,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/progress.png",
+      "bytes": 1271,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/result.png",
+      "bytes": 1277,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "05_ui/panels/settings.png",
+      "bytes": 1270,
+      "group": "05_ui",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "06_backgrounds/bg_loss.png",
+      "group": "06_backgrounds",
+      "bytes": 1784062,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "06_backgrounds/bg_manager.png",
+      "bytes": 2063038,
+      "group": "06_backgrounds",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "06_backgrounds/bg_menu.png",
+      "bytes": 2632513,
+      "group": "06_backgrounds",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "06_backgrounds/bg_result.png",
+      "bytes": 34966,
+      "group": "06_backgrounds",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "06_backgrounds/bg_selection.png",
+      "bytes": 34966,
+      "group": "06_backgrounds",
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "06_backgrounds/bg_win.png",
+      "group": "06_backgrounds",
+      "bytes": 1885644,
+      "size": [
+        1080,
+        1920
+      ],
+      "alpha": false
+    },
+    {
+      "file": "07_vfx/checkpoint/collect.png",
+      "bytes": 1031,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/checkpoint/idle_glow.png",
+      "bytes": 3321,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/checkpoint/sparkle.png",
+      "bytes": 1031,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/interaction/button_highlight.png",
+      "bytes": 3321,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/interaction/flashlight.png",
+      "bytes": 926,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/interaction/invisible_shimmer.png",
+      "bytes": 3331,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/interaction/puddle.png",
+      "bytes": 1207,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/interaction/slow.png",
+      "bytes": 2370,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/interaction/wall_hit.png",
+      "bytes": 374,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/portal/activation.png",
+      "bytes": 3332,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/portal/glow.png",
+      "bytes": 3321,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/portal/missing.png",
+      "bytes": 3332,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "07_vfx/victory/rays.png",
+      "bytes": 1031,
+      "group": "07_vfx",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    {
+      "file": "08_sprite_sheets/store_atlas.png",
+      "bytes": 201189,
+      "group": "08_sprite_sheets",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true
+    },
+    {
+      "file": "09_preview/all_assets_preview.png",
+      "group": "09_preview",
+      "bytes": 351672,
+      "size": [
+        1320,
+        1027
+      ],
+      "alpha": false
+    },
+    {
+      "file": "09_preview/all_screens_preview.png",
+      "group": "09_preview",
+      "bytes": 1254765,
+      "size": [
+        1440,
+        1655
+      ],
+      "alpha": false
+    },
+    {
+      "file": "09_preview/environment_preview.png",
+      "bytes": 28736,
+      "group": "09_preview",
+      "size": [
+        1200,
+        883
+      ],
+      "alpha": false
+    },
+    {
+      "file": "09_preview/tile_test_map.png",
+      "bytes": 1033878,
+      "group": "09_preview",
+      "size": [
+        2640,
+        570
+      ],
+      "alpha": false
+    },
+    {
+      "file": "09_preview/twelve_screens_preview.png",
+      "group": "09_preview",
+      "bytes": 1925014,
+      "size": [
+        1600,
+        1900
+      ],
+      "alpha": false
+    },
+    {
+      "file": "09_preview/ui_kit_preview.png",
+      "bytes": 94645,
+      "group": "09_preview",
+      "size": [
+        1200,
+        983
+      ],
+      "alpha": false
+    },
+    {
+      "file": "11_source_files/loss_key_art.png",
+      "group": "11_source_files",
+      "bytes": 1722844,
+      "size": [
+        941,
+        1672
+      ],
+      "alpha": false
+    },
+    {
+      "file": "11_source_files/manager_key_art.png",
+      "bytes": 1911767,
+      "group": "11_source_files",
+      "size": [
+        941,
+        1672
+      ],
+      "alpha": false
+    },
+    {
+      "file": "11_source_files/manager_portrait_source.png",
+      "bytes": 1687055,
+      "group": "11_source_files",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha": true
+    },
+    {
+      "file": "11_source_files/menu_key_art.png",
+      "bytes": 2307217,
+      "group": "11_source_files",
+      "size": [
+        941,
+        1672
+      ],
+      "alpha": false
+    },
+    {
+      "file": "11_source_files/win_key_art.png",
+      "group": "11_source_files",
+      "bytes": 1780148,
+      "size": [
+        941,
+        1672
+      ],
+      "alpha": false
+    },
+    {
+      "file": "12_audio/bell.wav",
+      "bytes": 52964,
+      "group": "12_audio",
+      "duration": 0.6,
+      "sample_rate": 44100
+    },
+    {
+      "file": "12_audio/cart.wav",
+      "bytes": 48554,
+      "group": "12_audio",
+      "duration": 0.55,
+      "sample_rate": 44100
+    },
+    {
+      "file": "12_audio/fridge.wav",
+      "bytes": 705644,
+      "group": "12_audio",
+      "duration": 8.0,
+      "sample_rate": 44100
+    },
+    {
+      "file": "12_audio/missing.wav",
+      "bytes": 22094,
+      "group": "12_audio",
+      "duration": 0.25,
+      "sample_rate": 44100
+    },
+    {
+      "file": "12_audio/pa_chime.wav",
+      "bytes": 75014,
+      "group": "12_audio",
+      "duration": 0.85,
+      "sample_rate": 44100
+    },
+    {
+      "file": "12_audio/printer.wav",
+      "bytes": 57374,
+      "group": "12_audio",
+      "duration": 0.65,
+      "sample_rate": 44100
+    },
+    {
+      "file": "12_audio/scan.wav",
+      "bytes": 15920,
+      "group": "12_audio",
+      "duration": 0.18,
+      "sample_rate": 44100
+    },
+    {
+      "file": "Characters/00_reference/all_characters_reference.png",
+      "bytes": 244804,
+      "group": "Characters",
+      "size": [
+        1640,
+        630
+      ],
+      "alpha": false
+    },
+    {
+      "file": "Characters/00_reference/ghost_01_reference.png",
+      "bytes": 908414,
+      "group": "Characters",
+      "size": [
+        1263,
+        1246
+      ],
+      "alpha": true
+    },
+    {
+      "file": "Characters/00_reference/ghost_02_reference.png",
+      "bytes": 1257084,
+      "group": "Characters",
+      "size": [
+        1246,
+        1263
+      ],
+      "alpha": true
+    },
+    {
+      "file": "Characters/00_reference/ghost_03_reference.png",
+      "bytes": 1628061,
+      "group": "Characters",
+      "size": [
+        1052,
+        1494
+      ],
+      "alpha": true
+    },
+    {
+      "file": "Characters/00_reference/player_reference.png",
+      "bytes": 744902,
+      "group": "Characters",
+      "size": [
+        1312,
+        1199
+      ],
+      "alpha": true
+    },
+    {
+      "file": "Characters/manager/manager_linh.png",
+      "bytes": 119878,
+      "group": "Characters",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true
+    }
+  ],
+  "animations": {},
+  "atlas": {
+    "player · front": {
+      "rect": [
+        2,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/player_reference.png"
+    },
+    "player · back": {
+      "rect": [
+        134,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/player_reference.png"
+    },
+    "player · left": {
+      "rect": [
+        266,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/player_reference.png"
+    },
+    "player · right": {
+      "rect": [
+        398,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/player_reference.png"
+    },
+    "ghost_01 · front": {
+      "rect": [
+        530,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_01_reference.png"
+    },
+    "ghost_01 · back": {
+      "rect": [
+        662,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_01_reference.png"
+    },
+    "ghost_01 · left": {
+      "rect": [
+        794,
+        2,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_01_reference.png"
+    },
+    "ghost_01 · right": {
+      "rect": [
+        2,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_01_reference.png"
+    },
+    "ghost_02 · front": {
+      "rect": [
+        134,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_02_reference.png"
+    },
+    "ghost_02 · back": {
+      "rect": [
+        266,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_02_reference.png"
+    },
+    "ghost_02 · left": {
+      "rect": [
+        398,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_02_reference.png"
+    },
+    "ghost_02 · right": {
+      "rect": [
+        530,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_02_reference.png"
+    },
+    "ghost_03 · front": {
+      "rect": [
+        662,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_03_reference.png"
+    },
+    "ghost_03 · back": {
+      "rect": [
+        794,
+        134,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_03_reference.png"
+    },
+    "ghost_03 · left": {
+      "rect": [
+        2,
+        266,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_03_reference.png"
+    },
+    "ghost_03 · right": {
+      "rect": [
+        134,
+        266,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.8125
+      ],
+      "source": "Characters/00_reference/ghost_03_reference.png"
+    },
+    "stock_dry_h": {
+      "rect": [
+        266,
+        266,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "03_environment/decorations/stock_dry_h.png"
+    },
+    "stock_dry_v": {
+      "rect": [
+        398,
+        266,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "03_environment/decorations/stock_dry_v.png"
+    },
+    "stock_chilled_h": {
+      "rect": [
+        530,
+        266,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "03_environment/decorations/stock_chilled_h.png"
+    },
+    "stock_chilled_v": {
+      "rect": [
+        662,
+        266,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "03_environment/decorations/stock_chilled_v.png"
+    },
+    "bento": {
+      "rect": [
+        794,
+        266,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_bento.png"
+    },
+    "water": {
+      "rect": [
+        2,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_water.png"
+    },
+    "milk": {
+      "rect": [
+        134,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_milk.png"
+    },
+    "battery": {
+      "rect": [
+        266,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_battery.png"
+    },
+    "bread": {
+      "rect": [
+        398,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_bread.png"
+    },
+    "noodles": {
+      "rect": [
+        530,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_noodles.png"
+    },
+    "tissues": {
+      "rect": [
+        662,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_tissues.png"
+    },
+    "flashlight": {
+      "rect": [
+        794,
+        398,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_flashlight.png"
+    },
+    "manager_key": {
+      "rect": [
+        2,
+        530,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "04_interactables/checkpoints/item_manager_key.png"
+    },
+    "register": {
+      "rect": [
+        134,
+        530,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.78
+      ],
+      "source": "04_interactables/portals/register_locked.png"
+    },
+    "bell": {
+      "rect": [
+        266,
+        530,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.78
+      ],
+      "source": "04_interactables/portals/bell_locked.png"
+    },
+    "hatch": {
+      "rect": [
+        398,
+        530,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.78
+      ],
+      "source": "04_interactables/portals/hatch_locked.png"
+    },
+    "office": {
+      "rect": [
+        530,
+        530,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.78
+      ],
+      "source": "04_interactables/portals/office_locked.png"
+    }
+  },
+  "counts": {
+    "png": 181,
+    "audio": 7,
+    "screens": 21,
+    "bytes": 42536240
+  },
+  "identical_groups": [
+    [
+      "03_environment/decorations/stock_dry_h.png",
+      "03_environment/walls/wall_mask_15.png"
+    ],
+    [
+      "04_interactables/spawn_points/spawn_marker.png",
+      "05_ui/icons/icon_basket.png",
+      "05_ui/icons/icon_checkpoint.png"
+    ],
+    [
+      "05_ui/badges/badge.png",
+      "05_ui/panels/result.png"
+    ],
+    [
+      "05_ui/controls/dpad.png",
+      "05_ui/hud/hud.png",
+      "05_ui/panels/popup.png"
+    ],
+    [
+      "05_ui/icons/icon_back.png",
+      "05_ui/icons/icon_left.png"
+    ],
+    [
+      "05_ui/icons/icon_cancel.png",
+      "05_ui/icons/icon_close.png",
+      "05_ui/icons/icon_music_off.png",
+      "05_ui/icons/icon_sound_off.png",
+      "05_ui/icons/icon_vibration_off.png"
+    ],
+    [
+      "05_ui/icons/icon_check.png",
+      "05_ui/icons/icon_confirm.png",
+      "05_ui/icons/icon_success.png"
+    ],
+    [
+      "05_ui/icons/icon_exit.png",
+      "05_ui/icons/icon_flag.png"
+    ],
+    [
+      "05_ui/icons/icon_motion.png",
+      "05_ui/icons/icon_vibration_on.png"
+    ],
+    [
+      "05_ui/icons/icon_new_record.png",
+      "05_ui/icons/icon_star.png"
+    ],
+    [
+      "05_ui/icons/icon_next.png",
+      "05_ui/icons/icon_play.png",
+      "05_ui/icons/icon_right.png"
+    ],
+    [
+      "05_ui/icons/icon_record.png",
+      "05_ui/icons/icon_timer.png",
+      "05_ui/icons/icon_wait.png"
+    ],
+    [
+      "05_ui/panels/level_card.png",
+      "05_ui/panels/progress.png"
+    ],
+    [
+      "06_backgrounds/bg_result.png",
+      "06_backgrounds/bg_selection.png"
+    ],
+    [
+      "07_vfx/checkpoint/collect.png",
+      "07_vfx/checkpoint/sparkle.png",
+      "07_vfx/victory/rays.png"
+    ],
+    [
+      "07_vfx/checkpoint/idle_glow.png",
+      "07_vfx/interaction/button_highlight.png",
+      "07_vfx/portal/glow.png"
+    ]
+  ]
+}
