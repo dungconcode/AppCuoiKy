@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:midnight_checkout/ui/models/ui_models.dart';
 import 'package:midnight_checkout/ui/screens/gameplay_screen.dart';
 import 'package:midnight_checkout/ui/screens/outcome_and_settings_screens.dart';
+import 'package:midnight_checkout/ui/theme/app_strings.dart';
 import 'package:midnight_checkout/ui/theme/app_theme.dart';
 
 UiCallbacks _noopCallbacks({
@@ -318,6 +319,7 @@ void main() {
     await tester.pump();
     expect(find.text('HOÀN THÀNH XUẤT SẮC!'), findsOneWidget);
     expect(find.text('3/3 sao'), findsOneWidget);
+    expect(find.text(AppStrings.of(UiLanguage.vi).rankingRule), findsOneWidget);
     expect(find.text('Ca thường 20 + Ca ma 28 = 48 bước'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

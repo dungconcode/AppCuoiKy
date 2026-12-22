@@ -409,7 +409,7 @@ class AppStrings {
       ? 'Leave the counter, then come back with the order.'
       : 'Rời quầy rồi quay lại khi đã đủ đơn.';
   String hauntedCheckoutMissing(int count, String items) => isEn
-      ? 'Still missing $count: $items.'
+      ? 'Still missing $count ${count == 1 ? 'item' : 'items'}: $items.'
       : 'Còn thiếu $count món: $items.';
   String get wishPocketEmpty =>
       isEn ? 'Wish pocket empty' : 'Túi tâm nguyện trống';
@@ -425,6 +425,15 @@ class AppStrings {
   String get liberationTitle =>
       isEn ? 'GHOST LIBERATED' : 'ĐÃ GIẢI THOÁT HỒN MA';
   String get liberationSkip => isEn ? 'Skip' : 'Bỏ qua';
+  String get shelfBlocked =>
+      isEn ? 'Blocked by a shelf.' : 'Bị chặn bởi kệ hàng.';
+  String get rankingRule => isEn
+      ? 'Ranking rule: More stars → Fewer steps → Faster time'
+      : 'Quy tắc xếp hạng: Nhiều sao hơn → Ít bước hơn → Thời gian nhanh hơn';
+
+  String normalCheckoutWrong(String items) => isEn
+      ? 'Return these items to their original shelves: $items.'
+      : 'Mang món sai về đúng kệ cũ: $items.';
   String get demonLossTitle =>
       isEn ? 'THE CUSTOMER WAS A DEMON' : 'VỊ KHÁCH LÀ QUỶ';
   String get demonLossBody => isEn
@@ -434,8 +443,7 @@ class AppStrings {
       isEn ? 'Missing: $items' : 'Còn thiếu: $items';
   String demonLossWrong(String items) =>
       isEn ? 'Wrong items: $items' : 'Sai món: $items';
-  String get ghostLossTitle =>
-      isEn ? 'LINH WAS CAUGHT' : 'LINH BỊ GIỮ LẠI';
+  String get ghostLossTitle => isEn ? 'LINH WAS CAUGHT' : 'LINH BỊ GIỮ LẠI';
   String ghostLossNoWish(String ghost, String item) => isEn
       ? 'Linh met $ghost without $item.'
       : 'Linh gặp $ghost khi chưa mang $item.';
@@ -455,11 +463,9 @@ class AppStrings {
   String starParExceeded(int count) =>
       isEn ? '$count steps over the target' : 'Vượt mốc $count bước';
   String starBest(int stars) => isEn ? 'Best: $stars/3' : 'Cao nhất: $stars/3';
-  String get starNoRating => isEn
-      ? 'No star rating for this ruleset'
-      : 'Chưa có sao theo bộ luật này';
-  String get starThreeTitle =>
-      isEn ? 'OUTSTANDING!' : 'HOÀN THÀNH XUẤT SẮC!';
+  String get starNoRating =>
+      isEn ? 'No star rating for this ruleset' : 'Chưa có sao theo bộ luật này';
+  String get starThreeTitle => isEn ? 'OUTSTANDING!' : 'HOÀN THÀNH XUẤT SẮC!';
 
   // --- SKU, Wish, Customer & Ghost names ---
   String skuName(String sku) => switch (sku) {
@@ -510,9 +516,8 @@ class AppStrings {
   // --- Dialogue ---
   String customerOrderLine(String items) =>
       isEn ? 'I’ll take $items, please.' : 'Cho tôi $items nhé.';
-  String get customerDemonLine => isEn
-      ? 'That isn’t what I ordered.'
-      : 'Đây đâu phải đồ tôi gọi.';
+  String get customerDemonLine =>
+      isEn ? 'That isn’t what I ordered.' : 'Đây đâu phải đồ tôi gọi.';
 
   String ghostWishFoundLine(String ghostId) => switch (ghostId) {
         'ghost01' => isEn
@@ -549,9 +554,8 @@ class AppStrings {
         'ghost04' => isEn
             ? 'The count is short. You’ll stay until it balances.'
             : 'Kiểm kho vẫn còn thiếu. Cô ở lại đến khi đủ.',
-        'ghost05' => isEn
-            ? 'The truck’s leaving. Get in.'
-            : 'Xe sắp chạy. Lên đi.',
+        'ghost05' =>
+          isEn ? 'The truck’s leaving. Get in.' : 'Xe sắp chạy. Lên đi.',
         'ghost06' => isEn
             ? 'Write your name on the roster. You take my shift now.'
             : 'Ghi tên cô vào sổ. Từ giờ cô trực thay tôi.',
@@ -591,8 +595,7 @@ class AppStrings {
         UiShiftPhase.lostCustomerDemon => shiftPhaseNormal,
       };
 
-  String localizeSkuList(List<String> skus) =>
-      skus.map(skuName).join(', ');
+  String localizeSkuList(List<String> skus) => skus.map(skuName).join(', ');
 
   String? localizeNotice(UiNoticeMessage? notice) {
     if (notice == null || notice.kind == UiNoticeKind.none) return null;
@@ -614,6 +617,16 @@ class AppStrings {
         return returnAtOrigin(skuName(notice.sku ?? ''), p.row, p.col);
       case UiNoticeKind.livingOrderAccepted:
         return livingOrderAccepted;
+      case UiNoticeKind.normalCheckoutIncomplete:
+        return [
+          if (notice.missingSkus.isNotEmpty)
+            hauntedCheckoutMissing(
+              notice.missingSkus.length,
+              localizeSkuList(notice.missingSkus),
+            ),
+          if (notice.wrongSkus.isNotEmpty)
+            normalCheckoutWrong(localizeSkuList(notice.wrongSkus)),
+        ].join('\n');
       case UiNoticeKind.hauntedCheckoutRearm:
         return hauntedCheckoutRearm;
       case UiNoticeKind.hauntedCheckoutMissing:
@@ -625,6 +638,8 @@ class AppStrings {
         return ghostWishFoundLine(notice.ghostId ?? '');
       case UiNoticeKind.ghostAlert:
         return ghostAlertLabel;
+      case UiNoticeKind.wallBump:
+        return shelfBlocked;
     }
   }
 }

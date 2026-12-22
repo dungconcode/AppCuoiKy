@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
@@ -14,7 +14,6 @@ const _violet = Color(0xffad8ad8);
 const _brass = Color(0xffe9b477);
 const _text = Color(0xffe1ebe9);
 const _muted = Color(0xffabbbbc);
-const _bodyFont = 'Creepster';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({
@@ -93,7 +92,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                           letterSpacing: .8,
                           color: _teal,
                           shadows: const [
-                            Shadow(color: Color(0xab1ec6cc), blurRadius: 13)
+                            Shadow(color: Color(0x381ec6cc), blurRadius: 5)
                           ],
                         ),
                       ),
@@ -110,8 +109,17 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                   const SizedBox(height: 3),
                   const Text('Midnight Checkout',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontFamily: _bodyFont, fontSize: 15, color: _muted)),
+                      style: TextStyle(fontSize: 15, color: _muted)),
+                  if (widget.isRecordsView)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        AppStrings.of(widget.language).rankingRule,
+                        key: const Key('records_ranking_rule'),
+                        textAlign: TextAlign.center,
+                        style: AppTypography.body(12, color: _muted),
+                      ),
+                    ),
                   if (_lockedLevelNumber != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(3, 6, 3, 3),
@@ -121,11 +129,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                             AppStrings.of(widget.language)
                                 .lockedNotice(_lockedLevelNumber!),
                             key: const Key('locked_level_notice'),
-                            style: TextStyle(
-                                fontFamily:
-                                    AppTypography.fontFor(widget.language),
-                                fontSize: 14,
-                                color: _brass),
+                            style: TextStyle(fontSize: 14, color: _brass),
                           )),
                     ),
                   const SizedBox(height: 10),
@@ -145,7 +149,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         language: widget.language,
                         onTap: () {
                           if (!level.unlocked) {
-                            setState(() => _lockedLevelNumber = level.levelNumber);
+                            setState(
+                                () => _lockedLevelNumber = level.levelNumber);
                           } else if (!widget.isRecordsView) {
                             widget.onSelectLevel(level.levelNumber);
                           }
@@ -236,13 +241,13 @@ class _LevelCardState extends State<_LevelCard> {
               borderRadius: radius,
               boxShadow: [
                 const BoxShadow(
-                    color: Color(0x90000000),
-                    blurRadius: 12,
-                    offset: Offset(0, 4)),
+                    color: Color(0x48000000),
+                    blurRadius: 6,
+                    offset: Offset(0, 2)),
                 if (lit)
                   BoxShadow(
-                      color: _teal.withValues(alpha: .19 + .18 * pulse),
-                      blurRadius: 9 + 8 * pulse),
+                      color: _teal.withValues(alpha: .05 + .07 * pulse),
+                      blurRadius: 4 + 3 * pulse),
               ],
             ),
             child: ClipRRect(
@@ -296,45 +301,28 @@ class _LevelCardState extends State<_LevelCard> {
                       children: [
                         Text(status,
                             style: TextStyle(
-                              fontFamily: AppTypography.fontFor(widget.language),
                               fontSize: 12,
-                              height: 1.05,
-                              letterSpacing: .8,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
                               color: unlocked ? _teal : _brass,
-                              shadows: const [
-                                Shadow(
-                                    color: Color(0x74754639),
-                                    offset: Offset(1, 1),
-                                    blurRadius: 2)
-                              ],
                             )),
                         const SizedBox(height: 3),
                         Text(localizedTitle,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontFamily:
-                                    AppTypography.fontFor(widget.language),
-                                fontSize:
-                                    widget.language == UiLanguage.vi ? 19 : 21,
-                                height: .97,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 17,
+                                height: 1.15,
                                 color: _text)),
                         const SizedBox(height: 3),
                         Text(recordLine,
                             style: TextStyle(
-                                fontFamily:
-                                    AppTypography.fontFor(widget.language),
-                                fontSize: 13,
-                                height: 1.1,
-                                color: _muted)),
+                                fontSize: 13, height: 1.1, color: _muted)),
                         Text(localizedDest,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontFamily:
-                                    AppTypography.fontFor(widget.language),
-                                fontSize: 12,
-                                color: _muted)),
+                            style: TextStyle(fontSize: 12, color: _muted)),
                         if (unlocked)
                           Semantics(
                             label: level.bestStars == null
@@ -352,14 +340,7 @@ class _LevelCardState extends State<_LevelCard> {
                                     size: 18,
                                     color: i < stars
                                         ? _brass
-                                        : const Color(0xff7e9197),
-                                    shadows: i < stars
-                                        ? const [
-                                            Shadow(
-                                                color: Color(0xaaffaa52),
-                                                blurRadius: 8)
-                                          ]
-                                        : null),
+                                        : const Color(0xff7e9197)),
                             ])),
                           ),
                       ]),
@@ -416,7 +397,7 @@ class _CardFinish extends CustomPainter {
         RRect.fromRectAndRadius(bounds, const Radius.circular(11)),
         Paint()
           ..color = rim
-          ..strokeWidth = 1.5
+          ..strokeWidth = 1
           ..style = PaintingStyle.stroke);
     final rust = Paint()
       ..strokeWidth = 1
@@ -428,8 +409,8 @@ class _CardFinish extends CustomPainter {
     }
     if (locked || energy <= 0) return;
     final trace = Paint()
-      ..color = _violet.withValues(alpha: .8 * energy)
-      ..strokeWidth = 1.3
+      ..color = _violet.withValues(alpha: .35 * energy)
+      ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     canvas.drawPath(
         Path()

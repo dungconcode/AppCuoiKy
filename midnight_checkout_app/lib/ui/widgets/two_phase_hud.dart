@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
@@ -386,8 +386,7 @@ class _BagSlotChip extends StatelessWidget {
                   errorBuilder: (_, __, ___) => Icon(
                     isWrong ? Icons.warning_amber_rounded : Icons.inventory_2,
                     size: 16,
-                    color:
-                        isWrong ? const Color(0xFFFFC978) : AppColors.mint,
+                    color: isWrong ? const Color(0xFFFFC978) : AppColors.mint,
                   ),
                 ),
                 const SizedBox(width: 5),
@@ -414,8 +413,8 @@ class _BagSlotChip extends StatelessWidget {
                 const SizedBox(width: 3),
                 Text(
                   tr.bagWrongBadge,
-                  style: AppTypography.heading(10,
-                      color: const Color(0xFFFFC978)),
+                  style:
+                      AppTypography.heading(10, color: const Color(0xFFFFC978)),
                 ),
               ],
             ],
@@ -426,7 +425,7 @@ class _BagSlotChip extends StatelessWidget {
   }
 }
 
-/// 1.0 s (0.35 s reduced motion) CCTV glitch transition overlay.
+/// 3.2 s (1.5 s reduced motion) CCTV glitch transition overlay.
 /// Slices the 2x2 `cctv_glitch_atlas.png` frame-by-frame and pauses cleanly if an overlay opens.
 class TwoPhaseGlitchOverlay extends StatefulWidget {
   const TwoPhaseGlitchOverlay({
@@ -453,7 +452,7 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
   int _frame = 0;
   bool _completed = false;
 
-  int get _totalMs => widget.reduceMotion ? 350 : 1000;
+  int get _totalMs => widget.reduceMotion ? 1500 : 3200;
 
   @override
   void initState() {
@@ -464,35 +463,38 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
   @override
   void didUpdateWidget(covariant TwoPhaseGlitchOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.paused != widget.paused) {
+    if (oldWidget.paused != widget.paused ||
+        oldWidget.reduceMotion != widget.reduceMotion) {
       _syncTimers();
     }
   }
 
   void _syncTimers() {
     if (_completed) return;
+    _frameTimer?.cancel();
+    _doneTimer?.cancel();
     if (widget.paused) {
       _elapsed.stop();
-      _frameTimer?.cancel();
-      _doneTimer?.cancel();
       return;
     }
     _elapsed.start();
-    final remaining = (_totalMs - _elapsed.elapsedMilliseconds).clamp(0, _totalMs);
-    _doneTimer?.cancel();
-    _doneTimer = Timer(Duration(milliseconds: remaining), () {
-      if (mounted && !_completed && !widget.paused) {
-        _completed = true;
-        widget.onComplete();
-      }
-    });
+    final remaining =
+        (_totalMs - _elapsed.elapsedMilliseconds).clamp(0, _totalMs);
+    _doneTimer = Timer(Duration(milliseconds: remaining), _finish);
     if (!widget.reduceMotion) {
-      _frameTimer?.cancel();
       _frameTimer = Timer.periodic(const Duration(milliseconds: 220), (_) {
         if (!mounted || widget.paused) return;
         setState(() => _frame = (_frame + 1) % 4);
       });
     }
+  }
+
+  void _finish() {
+    if (!mounted || _completed || widget.paused) return;
+    _completed = true;
+    _frameTimer?.cancel();
+    _doneTimer?.cancel();
+    widget.onComplete();
   }
 
   @override
@@ -508,6 +510,7 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
     final alignX = _frame % 2 == 0 ? -1.0 : 1.0;
     final alignY = _frame < 2 ? -1.0 : 1.0;
     return AbsorbPointer(
+      absorbing: widget.paused,
       child: Container(
         key: const Key('two_phase_glitch_overlay'),
         color: const Color(0xDD070D16),
@@ -555,6 +558,11 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
                         textAlign: TextAlign.center,
                         style: AppTypography.body(14, color: AppColors.light),
                       ),
+                      TextButton(
+                        key: const Key('btn_skip_glitch'),
+                        onPressed: _completed ? null : _finish,
+                        child: Text(tr.liberationSkip),
+                      ),
                     ],
                   ),
                 ),
@@ -567,7 +575,7 @@ class _TwoPhaseGlitchOverlayState extends State<TwoPhaseGlitchOverlay> {
   }
 }
 
-/// 1.2 s (0.45 s reduced motion) Ghost Liberation handover caption + Skip button.
+/// 4.5 s (2.0 s reduced motion) Ghost Liberation caption with Skip.
 /// Pauses its auto-complete timer if an overlay opens so it can never soft-lock.
 class TwoPhaseLiberationOverlay extends StatefulWidget {
   const TwoPhaseLiberationOverlay({
@@ -597,7 +605,7 @@ class _TwoPhaseLiberationOverlayState extends State<TwoPhaseLiberationOverlay> {
   final Stopwatch _elapsed = Stopwatch();
   bool _completed = false;
 
-  int get _totalMs => widget.reduceMotion ? 450 : 1200;
+  int get _totalMs => widget.reduceMotion ? 2000 : 4500;
 
   @override
   void initState() {
@@ -608,7 +616,8 @@ class _TwoPhaseLiberationOverlayState extends State<TwoPhaseLiberationOverlay> {
   @override
   void didUpdateWidget(covariant TwoPhaseLiberationOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.paused != widget.paused) {
+    if (oldWidget.paused != widget.paused ||
+        oldWidget.reduceMotion != widget.reduceMotion) {
       _syncTimer();
     }
   }
@@ -621,7 +630,8 @@ class _TwoPhaseLiberationOverlayState extends State<TwoPhaseLiberationOverlay> {
       return;
     }
     _elapsed.start();
-    final remaining = (_totalMs - _elapsed.elapsedMilliseconds).clamp(0, _totalMs);
+    final remaining =
+        (_totalMs - _elapsed.elapsedMilliseconds).clamp(0, _totalMs);
     _timer?.cancel();
     _timer = Timer(Duration(milliseconds: remaining), () {
       if (mounted && !_completed && !widget.paused) {
@@ -672,7 +682,7 @@ class _TwoPhaseLiberationOverlayState extends State<TwoPhaseLiberationOverlay> {
                 ),
                 TextButton(
                   key: const Key('btn_skip_liberation'),
-                  onPressed: _skip,
+                  onPressed: widget.paused || _completed ? null : _skip,
                   child: Text(
                     tr.liberationSkip,
                     style: AppTypography.heading(13, color: AppColors.mint),

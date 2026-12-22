@@ -75,11 +75,13 @@ class JoystickAxis {
 /// tiles form a corridor wide enough for the centred collider on either axis.
 /// Only arriving at a new centre commits a move to the rules engine.
 class GridMotion extends ChangeNotifier {
-  GridMotion(this.rows, this.anchor, this.facing, this.onArrive);
+  GridMotion(this.rows, this.anchor, this.facing, this.onArrive,
+      {this.onBlocked});
   List<String> rows;
   UiGridPos anchor;
   UiDirection facing;
   ValueChanged<UiDirection> onArrive;
+  ValueChanged<UiDirection>? onBlocked;
 
   UiDirection? _edge;
   JoystickInput? input;
@@ -88,6 +90,7 @@ class GridMotion extends ChangeNotifier {
   double _bufferRemaining = 0;
   UiDirection? _bufferedDirection;
   UiGridPos? _pending;
+  UiDirection? _reportedBlock;
   bool moving = false;
   double walkCycle = 0;
 
@@ -112,6 +115,7 @@ class GridMotion extends ChangeNotifier {
   }
 
   void steer(JoystickInput? next, {bool singleStep = false}) {
+    if (input?.direction != next?.direction) _reportedBlock = null;
     input = next;
     _singleStep = singleStep;
     _bufferedDirection = next?.direction;
@@ -159,7 +163,15 @@ class GridMotion extends ChangeNotifier {
         final preferred =
             _bufferRemaining > 0 ? _bufferedDirection! : desired.direction;
         facing = preferred;
-        if (!_open(anchor, preferred)) break;
+        if (!_open(anchor, preferred)) {
+          if (_pending == null && _reportedBlock != preferred) {
+            _reportedBlock = preferred;
+            onBlocked?.call(preferred);
+            if (_singleStep) steer(null);
+          }
+          break;
+        }
+        _reportedBlock = null;
         edge = preferred;
         _edge = edge;
       }

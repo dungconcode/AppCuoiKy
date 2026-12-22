@@ -100,10 +100,12 @@ enum UiNoticeKind {
   returnNotAtOrigin,
   returnAtOrigin,
   livingOrderAccepted,
+  normalCheckoutIncomplete,
   hauntedCheckoutRearm,
   hauntedCheckoutMissing,
   wishFound,
   ghostAlert,
+  wallBump,
 }
 
 @immutable
@@ -113,6 +115,7 @@ class UiNoticeMessage {
     this.sku,
     this.pos,
     this.missingSkus = const <String>[],
+    this.wrongSkus = const <String>[],
     this.ghostId,
   });
 
@@ -120,6 +123,7 @@ class UiNoticeMessage {
   final String? sku;
   final UiGridPos? pos;
   final List<String> missingSkus;
+  final List<String> wrongSkus;
   final String? ghostId;
 }
 

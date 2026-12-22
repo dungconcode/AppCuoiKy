@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays a bundled asset PNG when available, falling back cleanly to
 /// [fallback] when running isolated widget tests without bundled assets.

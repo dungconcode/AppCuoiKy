@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../board/atlas_cache.dart';
@@ -64,7 +64,8 @@ class _GameplayScreenState extends State<GameplayScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _motion = GridMotion(widget.snapshot.gridRows, widget.snapshot.playerPos,
-        widget.snapshot.playerFacing, widget.callbacks.onMove);
+        widget.snapshot.playerFacing, widget.callbacks.onMove,
+        onBlocked: widget.callbacks.onMove);
     _movementTicker = createTicker(_tickMovement);
     _ghostIdleController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1400));
@@ -150,6 +151,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     super.didUpdateWidget(oldWidget);
     _syncGhostClock();
     _motion.onArrive = widget.callbacks.onMove;
+    _motion.onBlocked = widget.callbacks.onMove;
     final changedRun = oldWidget.snapshot.runId != widget.snapshot.runId;
     if (changedRun || widget.snapshot.inputLocked) _steer(null);
     if (changedRun ||
@@ -705,22 +707,18 @@ class _OrderStatusBanner extends StatelessWidget {
                   language: language,
                 ),
               ],
-              if (hasEarlyExit) ...<Widget>[
+              if (noticeText != null || hasEarlyExit) ...<Widget>[
                 const SizedBox(height: 4),
                 Text(
-                  tr.hauntedCheckoutMissing(
-                    snapshot.earlyExitMissingSkus.length,
-                    tr.localizeSkuList(snapshot.earlyExitMissingSkus),
-                  ),
-                  key: const Key('early_exit_banner_text'),
-                  style: AppTypography.heading(11, color: AppColors.goldLight),
-                ),
-              ] else if (noticeText != null) ...<Widget>[
-                const SizedBox(height: 4),
-                Text(
-                  noticeText,
-                  key: const Key('two_phase_notice_text'),
-                  style: AppTypography.heading(11, color: AppColors.goldLight),
+                  noticeText ??
+                      tr.hauntedCheckoutMissing(
+                        snapshot.earlyExitMissingSkus.length,
+                        tr.localizeSkuList(snapshot.earlyExitMissingSkus),
+                      ),
+                  key: Key(hasEarlyExit
+                      ? 'early_exit_banner_text'
+                      : 'two_phase_notice_text'),
+                  style: AppTypography.body(12, color: AppColors.goldLight),
                 ),
               ],
             ],
@@ -909,7 +907,8 @@ class _GhostWishHintRow extends StatelessWidget {
                     ? const Color(0x664D340E)
                     : const Color(0x55221636),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: rimColor.withValues(alpha: 0.85), width: 1),
+            border:
+                Border.all(color: rimColor.withValues(alpha: 0.85), width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

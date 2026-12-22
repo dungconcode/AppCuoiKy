@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/ui_assets.dart';
@@ -30,11 +30,11 @@ class GlassSurface extends StatelessWidget {
       decoration: BoxDecoration(
         color: fillColor.withValues(alpha: fillOpacity),
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: rimColor, width: 1.4),
+        border: Border.all(color: rimColor.withValues(alpha: rimColor.a * .75)),
         boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: Color(0x33041016),
-            blurRadius: 8,
+            color: Color(0x22041016),
+            blurRadius: 4,
             offset: Offset(0, 2),
           ),
         ],
@@ -44,7 +44,13 @@ class GlassSurface extends StatelessWidget {
   }
 }
 
-enum McButtonVariant { primary, secondary, pauseResume, pauseSecondary, pauseLeave }
+enum McButtonVariant {
+  primary,
+  secondary,
+  pauseResume,
+  pauseSecondary,
+  pauseLeave
+}
 
 /// Standard interactive button honoring the 48 dp minimum touch target,
 /// Vietnamese typography, and screen-reader Semantics.
@@ -137,10 +143,15 @@ class McButton extends StatelessWidget {
                 image: DecorationImage(
                   fit: BoxFit.fill,
                   image: AssetImage(switch (variant) {
-                    McButtonVariant.primary => enabled ? UiAssets.btnPrimaryNormal : UiAssets.btnPrimaryDisabled,
-                    McButtonVariant.secondary => enabled ? UiAssets.btnSecondaryNormal : UiAssets.btnSecondaryDisabled,
+                    McButtonVariant.primary => enabled
+                        ? UiAssets.btnPrimaryNormal
+                        : UiAssets.btnPrimaryDisabled,
+                    McButtonVariant.secondary => enabled
+                        ? UiAssets.btnSecondaryNormal
+                        : UiAssets.btnSecondaryDisabled,
                     McButtonVariant.pauseResume => UiAssets.pauseBtnResume,
-                    McButtonVariant.pauseSecondary => UiAssets.pauseBtnSecondary,
+                    McButtonVariant.pauseSecondary =>
+                      UiAssets.pauseBtnSecondary,
                     McButtonVariant.pauseLeave => UiAssets.pauseBtnLeave,
                   }),
                 ),

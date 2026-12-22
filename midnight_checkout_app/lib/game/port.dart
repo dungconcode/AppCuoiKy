@@ -132,8 +132,9 @@ class StoreGamePort implements GamePort {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       } else if (_hasActiveGame) {
-        route = UiScreenRoute.gameplay;
-        overlay = UiOverlayKind.pause;
+        _pauseActive();
+        route = UiScreenRoute.mainMenu;
+        overlay = UiOverlayKind.none;
       } else {
         overlay = UiOverlayKind.none;
       }
@@ -160,6 +161,7 @@ class StoreGamePort implements GamePort {
               !tp.awarenessDue &&
               current.elapsedMs ~/ 1000 == previous.elapsedMs ~/ 1000 &&
               current.isSlowed == previous.isSlowed &&
+              current.notice == previous.notice &&
               current.puddles.length == previous.puddles.length) {
             return;
           }
@@ -887,15 +889,17 @@ class StoreGamePort implements GamePort {
     } else if (after.notice?.kind == UiNoticeKind.wrongPickup &&
         after.bagSlots.length > before.bagSlots.length) {
       event = const GameFeedback(kind: UiFeedbackKind.wrongItemPicked);
-    } else if (after.notice?.kind == UiNoticeKind.bagFull) {
+    } else if (after.notice?.kind == UiNoticeKind.bagFull &&
+        after.notice != before.notice) {
       event = const GameFeedback(kind: UiFeedbackKind.bagFull);
     } else if (after.wishPocket?.carried == true &&
         before.wishPocket?.carried != true) {
       event = const GameFeedback(kind: UiFeedbackKind.wishCollected);
     } else if (after.collectedCount > before.collectedCount) {
       event = const GameFeedback(kind: UiFeedbackKind.itemCollected);
-    } else if (after.earlyExitMissingSkus.isNotEmpty &&
-        before.playerPos != after.playerPos) {
+    } else if ((after.notice?.kind == UiNoticeKind.normalCheckoutIncomplete ||
+            after.notice?.kind == UiNoticeKind.hauntedCheckoutMissing) &&
+        before.notice != after.notice) {
       event = const GameFeedback(kind: UiFeedbackKind.earlyExitMissing);
     }
 

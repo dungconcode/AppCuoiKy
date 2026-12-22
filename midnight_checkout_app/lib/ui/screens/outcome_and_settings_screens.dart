@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
@@ -334,6 +334,13 @@ class LevelCompleteScreen extends StatelessWidget {
                         : tr.winTitle,
                     textAlign: TextAlign.center,
                     style: AppTypography.heading(30, color: AppColors.goldTitle),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tr.rankingRule,
+                    key: const Key('win_ranking_rule'),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.body(12),
                   ),
                   if (result.isTwoPhase && result.stars != null) ...<Widget>[
                     const SizedBox(height: 8),

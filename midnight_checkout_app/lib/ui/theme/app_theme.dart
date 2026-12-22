@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/ui_models.dart';
 
@@ -93,6 +93,7 @@ class AppTypography {
   ];
 
   static TextStyle heading(double size, {Color color = AppColors.light}) {
+    if (size < 24) return body(size, color: color, weight: FontWeight.w600);
     final isVi = activeLanguage == UiLanguage.vi;
     return TextStyle(
       fontFamily: primaryFontFamily,
@@ -110,28 +111,20 @@ class AppTypography {
     Color color = AppColors.secondaryText,
     FontWeight weight = FontWeight.w400,
   }) {
-    final isVi = activeLanguage == UiLanguage.vi;
     return TextStyle(
-      fontFamily: primaryFontFamily,
-      fontFamilyFallback: fallbackFontFamilies,
-      fontSize: isVi ? size * 1.05 : size,
-      fontWeight: isVi ? FontWeight.w500 : weight,
+      fontSize: size,
+      fontWeight: weight,
       color: color,
       height: 1.3,
-      letterSpacing: isVi ? 0.2 : 0.4,
     );
   }
 
   static TextStyle metric(double size, {Color color = AppColors.light}) {
-    final isVi = activeLanguage == UiLanguage.vi;
     return TextStyle(
-      fontFamily: primaryFontFamily,
-      fontFamilyFallback: fallbackFontFamilies,
-      fontSize: isVi ? size * 1.04 : size,
-      fontWeight: isVi ? FontWeight.w700 : FontWeight.w400,
+      fontSize: size,
+      fontWeight: FontWeight.w600,
       color: color,
       height: 1.1,
-      letterSpacing: 0.5,
       fontFeatures: tabularFigures,
     );
   }
@@ -147,12 +140,9 @@ class AppTheme {
   static const double swipeThresholdDp = 24.0;
 
   static ThemeData build({UiLanguage language = UiLanguage.en}) {
-    final family = AppTypography.fontFor(language);
     final base = ThemeData(
       brightness: Brightness.dark,
       useMaterial3: true,
-      fontFamily: family,
-      fontFamilyFallback: AppTypography.fallbackFontFamilies,
     );
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.ink,
@@ -167,8 +157,6 @@ class AppTheme {
         onError: AppColors.ink,
       ),
       textTheme: base.textTheme.apply(
-        fontFamily: family,
-        fontFamilyFallback: AppTypography.fallbackFontFamilies,
         bodyColor: AppColors.paper,
         displayColor: AppColors.light,
       ),

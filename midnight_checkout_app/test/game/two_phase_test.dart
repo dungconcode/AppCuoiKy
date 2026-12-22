@@ -138,7 +138,42 @@ void main() {
   });
 
   group('Normal shift bag, decoy, return, and checkout rules', () {
-    test('empty bag at E commits customerDemon with missing SKUs', () {
+    test('shelf notice costs no step and stays visible for three seconds', () {
+      final clock = _FakeStopwatch();
+      final s = TwoPhaseSession.start(pack.levels.first, clock: clock);
+      expect(s.move(UiDirection.left), isFalse);
+      expect(s.normalSteps, 0);
+      expect(s.notice?.kind, UiNoticeKind.wallBump);
+      clock.advance(2999);
+      expect(s.move(UiDirection.down), isTrue);
+      expect(s.notice?.kind, UiNoticeKind.wallBump);
+      clock.advance(1);
+      expect(s.notice, isNull);
+    });
+
+    test('all shifts have the specified patrol and chase timing', () {
+      final timings = <(int, int, int, int)>[
+        (960, 420, 660, 350),
+        (900, 400, 600, 330),
+        (840, 380, 540, 300),
+        (780, 360, 485, 280),
+        (720, 340, 435, 260),
+        (660, 320, 385, 240),
+      ];
+      for (final level in pack.levels) {
+        final s = TwoPhaseSession.start(level, clock: _FakeStopwatch());
+        expect(
+          (
+            s.patrolIntervalMs,
+            s.patrolTravelMs,
+            s.chaseIntervalMs,
+            s.chaseTravelMs
+          ),
+          timings[level.levelNumber - 1],
+        );
+      }
+    });
+    test('empty bag at E reports all missing SKUs and lets Linh leave', () {
       final level = pack.levels[0];
       final s = TwoPhaseSession.start(level, clock: _FakeStopwatch());
       // Shift 1: S=(2,2), (2,3) is decoy milk, E=(2,4). Walk right twice -> picks milk, then E.
@@ -152,14 +187,17 @@ void main() {
       expect(s.bagSlots, isEmpty);
       expect(s.normalSteps, 1); // Returning costs 0 steps.
       expect(s.move(UiDirection.right), isTrue); // (2,4) = E with empty bag
-      expect(s.phase, UiShiftPhase.lostCustomerDemon);
-      expect(s.won, isFalse);
-      expect(s.lossKind, UiLossKind.customerDemon);
-      expect(s.lastMissingSkus, containsAll(['bento', 'water']));
+      expect(s.phase, UiShiftPhase.normal);
+      expect(s.won, isNull);
+      expect(s.notice?.kind, UiNoticeKind.normalCheckoutIncomplete);
+      expect(s.notice?.missingSkus, ['bento', 'water']);
+      expect(s.move(UiDirection.left), isTrue);
       expect(s.stars, 0);
     });
 
-    test('full bag leaves floor item in place; return requires origin + selection; repickup suppressed until exit and re-enter', () {
+    test(
+        'full bag leaves floor item in place; return requires origin + selection; repickup suppressed until exit and re-enter',
+        () {
       final level = pack.levels[0]; // capacity 2
       final s = TwoPhaseSession.start(level, clock: _FakeStopwatch());
       // Pick decoy milk at (2,3)
@@ -189,7 +227,10 @@ void main() {
       expect(s.returnWrongItem(), isFalse);
 
       // Walk back to (2,3), select milk, return it -> restores exact same instanceId, 0 steps
-      _walk(s, _shortestPath(level, s.player, const UiGridPos(2, 3), avoid: {level.exitPos}));
+      _walk(
+          s,
+          _shortestPath(level, s.player, const UiGridPos(2, 3),
+              avoid: {level.exitPos}));
       final stepsBeforeReturn = s.normalSteps;
       expect(s.selectBagSlot(0), isTrue);
       expect(s.returnWrongItem(), isTrue);
@@ -207,26 +248,31 @@ void main() {
       expect(s.bagSlots.last.instanceId, milkInstanceId);
     });
 
-    test('mixed/wrong bag at E commits customerDemon with missing and wrong lists', () {
+    test('mixed/wrong bag reports missing and wrong items without ending play',
+        () {
       final level = pack.levels[0];
       final s = TwoPhaseSession.start(level, clock: _FakeStopwatch());
       // Pick decoy milk at (2,3), then enter E at (2,4)
       expect(s.move(UiDirection.right), isTrue);
       expect(s.move(UiDirection.right), isTrue);
-      expect(s.phase, UiShiftPhase.lostCustomerDemon);
-      expect(s.lastWrongSkus, ['milk']);
-      expect(s.lastMissingSkus, containsAll(['bento', 'water']));
+      expect(s.phase, UiShiftPhase.normal);
+      expect(s.notice?.wrongSkus, ['milk']);
+      expect(s.notice?.missingSkus, ['bento', 'water']);
     });
   });
 
   group('Glitch transition, Haunted phase, Ghost AI, and Liberation', () {
-    TwoPhaseSession enterHauntedShift1(_FakeStopwatch clock, {String runId = 'seed_1'}) {
+    TwoPhaseSession enterHauntedShift1(_FakeStopwatch clock,
+        {String runId = 'seed_1'}) {
       final level = pack.levels[0];
       final s = TwoPhaseSession.start(level, clock: clock, runId: runId);
       final decoys = level.normalDecoys.map((d) => d.pos).toSet();
       var cur = level.startPos;
       for (final item in level.normalOrder) {
-        _walk(s, _shortestPath(level, cur, item.pos, avoid: {...decoys, level.exitPos}));
+        _walk(
+            s,
+            _shortestPath(level, cur, item.pos,
+                avoid: {...decoys, level.exitPos}));
         cur = item.pos;
       }
       _walk(s, _shortestPath(level, cur, level.exitPos, avoid: decoys));
@@ -251,19 +297,25 @@ void main() {
       return s;
     }
 
-    test('glitch cold restore opens paused with haunted spawned exactly once', () {
+    test('glitch cold restore opens paused with haunted spawned exactly once',
+        () {
       final level = pack.levels[0];
-      final s = TwoPhaseSession.start(level, clock: _FakeStopwatch(), runId: 'glitch_restore');
+      final s = TwoPhaseSession.start(level,
+          clock: _FakeStopwatch(), runId: 'glitch_restore');
       final decoys = level.normalDecoys.map((d) => d.pos).toSet();
       var cur = level.startPos;
       for (final item in level.normalOrder) {
-        _walk(s, _shortestPath(level, cur, item.pos, avoid: {...decoys, level.exitPos}));
+        _walk(
+            s,
+            _shortestPath(level, cur, item.pos,
+                avoid: {...decoys, level.exitPos}));
         cur = item.pos;
       }
       _walk(s, _shortestPath(level, cur, level.exitPos, avoid: decoys));
       expect(s.phase, UiShiftPhase.glitchPending);
 
-      final restored = TwoPhaseSession.restore(level, s.toJson(), clock: _FakeStopwatch());
+      final restored =
+          TwoPhaseSession.restore(level, s.toJson(), clock: _FakeStopwatch());
       expect(restored.isPaused, isTrue);
       expect(restored.phase, UiShiftPhase.haunted);
       expect(restored.hauntedSpawned, isTrue);
@@ -283,7 +335,7 @@ void main() {
       expect(s.snapshot.earlyExitMissingSkus, ['bento', 'water']);
     });
 
-    test('deterministic seeded patrol, 0.24s alert, 0.43s chase, and wet-trail expiry', () {
+    test('seeded patrol is deterministic at the same elapsed time', () {
       final clockA = _FakeStopwatch();
       final clockB = _FakeStopwatch();
       final a = enterHauntedShift1(clockA, runId: 'det_seed_42');
@@ -296,7 +348,9 @@ void main() {
       expect(a.snapshot.ghosts.first.facing, b.snapshot.ghosts.first.facing);
     });
 
-    test('contact without wish commits ghostCaught; contact with wish liberates atomically and never respawns', () {
+    test(
+        'contact without wish commits ghostCaught; contact with wish liberates atomically and never respawns',
+        () {
       final clock = _FakeStopwatch();
       final s = enterHauntedShift1(clock, runId: 'lib_test');
       final level = pack.levels[0];
@@ -310,7 +364,10 @@ void main() {
 
       // With wish: pick Q=(4,8) first, then meet ghost at G=(6,5)
       final s2 = enterHauntedShift1(_FakeStopwatch(), runId: 'lib_test_2');
-      _walk(s2, _shortestPath(level, s2.player, level.wishPos, avoid: {level.ghostSpawnPos}));
+      _walk(
+          s2,
+          _shortestPath(level, s2.player, level.wishPos,
+              avoid: {level.ghostSpawnPos}));
       expect(s2.wishStatus, UiWishStatus.carried);
       _walk(s2, _shortestPath(level, s2.player, level.ghostSpawnPos));
       expect(s2.phase, UiShiftPhase.liberationPresentation);
@@ -325,19 +382,25 @@ void main() {
       expect(s2.snapshot.ghosts, isEmpty);
     });
 
-    test('star boundaries (1★, 2★ at par+1, 3★ at par) and no deadline loss in rules 3.0', () {
+    test(
+        'star boundaries (1★, 2★ at par+1, 3★ at par) and no deadline loss in rules 3.0',
+        () {
       final level = pack.levels[0]; // par 52
       final clock = _FakeStopwatch();
       final s1Star = enterHauntedShift1(clock, runId: 'star_1');
       // Avoid ghost at G=(6,5), collect bento & water, deliver at E -> 1 star
       var cur = s1Star.player;
       for (final item in level.hauntedOrder) {
-        _walk(s1Star, _shortestPath(level, cur, item.pos, avoid: {level.ghostSpawnPos}));
+        _walk(s1Star,
+            _shortestPath(level, cur, item.pos, avoid: {level.ghostSpawnPos}));
         cur = item.pos;
       }
       // Advance clock way past deadline (e.g. 500s) -> must NOT lose on deadline!
       clock.advance(500000);
-      _walk(s1Star, _shortestPath(level, cur, level.exitPos, avoid: {level.ghostSpawnPos}));
+      _walk(
+          s1Star,
+          _shortestPath(level, cur, level.exitPos,
+              avoid: {level.ghostSpawnPos}));
       expect(s1Star.won, isTrue);
       expect(s1Star.ghostLiberated, isFalse);
       expect(s1Star.stars, 1);
@@ -345,7 +408,10 @@ void main() {
       // Liberate + finish <= 52 -> 3 stars
       final s3Star = enterHauntedShift1(_FakeStopwatch(), runId: 'star_3');
       cur = s3Star.player;
-      _walk(s3Star, _shortestPath(level, cur, level.wishPos, avoid: {level.ghostSpawnPos}));
+      _walk(
+          s3Star,
+          _shortestPath(level, cur, level.wishPos,
+              avoid: {level.ghostSpawnPos}));
       cur = level.wishPos;
       _walk(s3Star, _shortestPath(level, cur, level.ghostSpawnPos));
       expect(s3Star.completeLiberation(), isTrue);
@@ -365,7 +431,10 @@ void main() {
       // Liberate + finish > 52 (par + 1) -> 2 stars
       final s2Star = enterHauntedShift1(_FakeStopwatch(), runId: 'star_2');
       cur = s2Star.player;
-      _walk(s2Star, _shortestPath(level, cur, level.wishPos, avoid: {level.ghostSpawnPos}));
+      _walk(
+          s2Star,
+          _shortestPath(level, cur, level.wishPos,
+              avoid: {level.ghostSpawnPos}));
       cur = level.wishPos;
       _walk(s2Star, _shortestPath(level, cur, level.ghostSpawnPos));
       expect(s2Star.completeLiberation(), isTrue);

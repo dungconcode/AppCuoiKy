@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Plays the final board animation before showing the committed result.
 class OutcomeSequence extends StatefulWidget {

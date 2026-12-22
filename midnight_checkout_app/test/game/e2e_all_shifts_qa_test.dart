@@ -71,7 +71,8 @@ List<UiDirection> _bfsPath(
     }
   }
   expect(prev.containsKey(to) || from == to, isTrue,
-      reason: 'Level ${config.levelNumber}: no path $from -> $to (avoid $avoid)');
+      reason:
+          'Level ${config.levelNumber}: no path $from -> $to (avoid $avoid)');
   final out = <UiDirection>[];
   var cur = to;
   while (cur != from) {
@@ -99,7 +100,8 @@ List<UiDirection> _optimalVisit(
   final pts = [start, ...targets, end];
   final m = pts.length;
   final dist = List.generate(m, (_) => List.filled(m, 9999));
-  final paths = List.generate(m, (_) => List<List<UiDirection>?>.filled(m, null));
+  final paths =
+      List.generate(m, (_) => List<List<UiDirection>?>.filled(m, null));
   for (var i = 0; i < m; i++) {
     for (var j = 0; j < m; j++) {
       if (i == j) {
@@ -191,15 +193,17 @@ void main() {
 
   group('Full E2E QA across all 6 Shifts (1–6)', () {
     for (final level in pack.levels) {
-      test('Shift ${level.levelNumber}: Demon loss, Ghost loss, 1★, 3★, 2★, skills & cold restore', () {
-        // 1. Demon Loss (missing/wrong items at E)
+      test(
+          'Shift ${level.levelNumber}: early checkout, Ghost loss, 1★, 3★, 2★, skills & cold restore',
+          () {
+        // 1. Early checkout (missing/wrong items at E)
         {
           final s = TwoPhaseSession.start(level,
-              clock: _FakeClock(), runId: 'qa_demon_${level.levelNumber}');
+              clock: _FakeClock(), runId: 'qa_early_${level.levelNumber}');
           _walk(s, _bfsPath(level, s.player, level.exitPos));
-          expect(s.phase, UiShiftPhase.lostCustomerDemon);
-          expect(s.won, isFalse);
-          expect(s.lossKind, UiLossKind.customerDemon);
+          expect(s.phase, UiShiftPhase.normal);
+          expect(s.won, isNull);
+          expect(s.notice?.kind, UiNoticeKind.normalCheckoutIncomplete);
           expect(s.stars, 0);
         }
 
@@ -208,8 +212,10 @@ void main() {
           final clock = _FakeClock();
           final s = _completeNormalToHaunted(
               level, clock, 'qa_caught_${level.levelNumber}');
-          _walk(s, _bfsPath(level, s.player, level.ghostSpawnPos,
-              avoid: {level.wishPos}));
+          _walk(
+              s,
+              _bfsPath(level, s.player, level.ghostSpawnPos,
+                  avoid: {level.wishPos}));
           expect(s.phase, UiShiftPhase.lostGhostCaught);
           expect(s.won, isFalse);
           expect(s.lossKind, UiLossKind.ghostCaught);
@@ -232,14 +238,18 @@ void main() {
 
           var cur = s.player;
           for (final item in level.hauntedOrder) {
-            _walk(s, _bfsPath(level, cur, item.pos,
-                avoid: {level.ghostSpawnPos, level.wishPos}));
+            _walk(
+                s,
+                _bfsPath(level, cur, item.pos,
+                    avoid: {level.ghostSpawnPos, level.wishPos}));
             cur = item.pos;
           }
           expect(s.sprintState, UiSprintState.used);
           expect(s.waitTurn(), isTrue); // Wait allowed after sprint used!
-          _walk(s, _bfsPath(level, cur, level.exitPos,
-              avoid: {level.ghostSpawnPos, level.wishPos}));
+          _walk(
+              s,
+              _bfsPath(level, cur, level.exitPos,
+                  avoid: {level.ghostSpawnPos, level.wishPos}));
           expect(s.won, isTrue);
           expect(s.ghostLiberated, isFalse);
           expect(s.stars, 1);
@@ -250,14 +260,18 @@ void main() {
           final clock = _FakeClock();
           final s = _completeNormalToHaunted(
               level, clock, 'qa_3star_${level.levelNumber}');
-          // Verify patrolDue is false initially before 800ms
+          // Verify the first patrol uses the configured interval.
           expect(s.patrolDue, isFalse);
-          clock.advance(800);
+          clock.advance(s.patrolIntervalMs - 1);
+          expect(s.patrolDue, isFalse);
+          clock.advance(1);
           expect(s.patrolDue, isTrue);
 
           var cur = s.player;
-          _walk(s, _bfsPath(level, cur, level.wishPos,
-              avoid: {level.ghostSpawnPos}));
+          _walk(
+              s,
+              _bfsPath(level, cur, level.wishPos,
+                  avoid: {level.ghostSpawnPos}));
           expect(s.wishStatus, UiWishStatus.carried);
           cur = level.wishPos;
           _walk(s, _bfsPath(level, cur, level.ghostSpawnPos));
@@ -265,8 +279,8 @@ void main() {
           expect(s.ghostLiberated, isTrue);
 
           // Cold restore during liberationPresentation settles once, paused, ghost gone
-          final restored = TwoPhaseSession.restore(level, s.toJson(),
-              clock: _FakeClock());
+          final restored =
+              TwoPhaseSession.restore(level, s.toJson(), clock: _FakeClock());
           expect(restored.isPaused, isTrue);
           expect(restored.phase, UiShiftPhase.haunted);
           expect(restored.ghostLiberated, isTrue);
@@ -280,14 +294,18 @@ void main() {
               if (!s.hauntedCollected.contains(item.instanceId)) item.pos,
           ];
           if (remaining.isNotEmpty) {
-            _walk(s, _optimalVisit(level, level.ghostSpawnPos, remaining, level.exitPos));
+            _walk(
+                s,
+                _optimalVisit(
+                    level, level.ghostSpawnPos, remaining, level.exitPos));
           } else {
             _walk(s, _bfsPath(level, level.ghostSpawnPos, level.exitPos));
           }
           expect(s.won, isTrue);
           expect(s.ghostLiberated, isTrue);
           expect(s.totalSteps <= level.parSteps, isTrue,
-              reason: 'Shift ${level.levelNumber}: ${s.totalSteps} > par ${level.parSteps}');
+              reason:
+                  'Shift ${level.levelNumber}: ${s.totalSteps} > par ${level.parSteps}');
           expect(s.stars, 3);
         }
 
@@ -297,8 +315,10 @@ void main() {
           final s = _completeNormalToHaunted(
               level, clock, 'qa_2star_${level.levelNumber}');
           var cur = s.player;
-          _walk(s, _bfsPath(level, cur, level.wishPos,
-              avoid: {level.ghostSpawnPos}));
+          _walk(
+              s,
+              _bfsPath(level, cur, level.wishPos,
+                  avoid: {level.ghostSpawnPos}));
           _walk(s, _bfsPath(level, level.wishPos, level.ghostSpawnPos));
           expect(s.completeLiberation(), isTrue);
           cur = level.ghostSpawnPos;

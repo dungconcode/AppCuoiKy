@@ -25,25 +25,65 @@ class _TwoPhaseGhost {
   UiGridPos? waypoint;
   GhostMotion? motion;
 
-  Offset positionAt(int ms) =>
-      motion != null && ms < motion!.endsMs
-          ? motion!.positionAt(pos, ms)
-          : Offset(pos.col.toDouble(), pos.row.toDouble());
+  Offset positionAt(int ms) => motion != null && ms < motion!.endsMs
+      ? motion!.positionAt(pos, ms)
+      : Offset(pos.col.toDouble(), pos.row.toDouble());
 }
 
 /// Authoritative Two-Phase Shift engine (GDD-Two-Phase-Shift.md v1.0, rules 3.0).
 class TwoPhaseSession {
-  static const int patrolIntervalMs = 800;
-  static const int patrolTravelMs = 360;
   static const int alertPreparationMs = 240;
-  static const int chaseIntervalMs = 430;
-  static const int chaseTravelMs = 260;
+  static const _ghostTimings = [
+    (
+      patrolInterval: 960,
+      patrolTravel: 420,
+      chaseInterval: 660,
+      chaseTravel: 350,
+    ),
+    (
+      patrolInterval: 900,
+      patrolTravel: 400,
+      chaseInterval: 600,
+      chaseTravel: 330,
+    ),
+    (
+      patrolInterval: 840,
+      patrolTravel: 380,
+      chaseInterval: 540,
+      chaseTravel: 300,
+    ),
+    (
+      patrolInterval: 780,
+      patrolTravel: 360,
+      chaseInterval: 485,
+      chaseTravel: 280,
+    ),
+    (
+      patrolInterval: 720,
+      patrolTravel: 340,
+      chaseInterval: 435,
+      chaseTravel: 260,
+    ),
+    (
+      patrolInterval: 660,
+      patrolTravel: 320,
+      chaseInterval: 385,
+      chaseTravel: 240,
+    ),
+  ];
+
+  int get patrolIntervalMs =>
+      _ghostTimings[config.levelNumber - 1].patrolInterval;
+  int get patrolTravelMs => _ghostTimings[config.levelNumber - 1].patrolTravel;
+  int get chaseIntervalMs =>
+      _ghostTimings[config.levelNumber - 1].chaseInterval;
+  int get chaseTravelMs => _ghostTimings[config.levelNumber - 1].chaseTravel;
   static const double chaseRadius = 4.0;
   static const double catchDistance = 0.75;
   static const int puddleDurationMs = 2000;
 
   TwoPhaseSession._(this.config, Stopwatch? clock)
-      : _clock = clock ?? Stopwatch();
+    : _clock = clock ?? Stopwatch();
 
   final TwoPhaseLevelConfig config;
   final Stopwatch _clock;
@@ -95,7 +135,16 @@ class TwoPhaseSession {
   // Last discrepancy / notice metadata.
   List<String> lastMissingSkus = const <String>[];
   List<String> lastWrongSkus = const <String>[];
-  UiNoticeMessage? notice;
+  UiNoticeMessage? _notice;
+  int _noticeExpiresAt = 0;
+
+  UiNoticeMessage? get notice =>
+      totalElapsedMs < _noticeExpiresAt ? _notice : null;
+
+  void _showNotice(UiNoticeMessage message) {
+    _notice = message;
+    _noticeExpiresAt = totalElapsedMs + 3000;
+  }
 
   int get totalSteps => normalSteps + hauntedSteps;
 
@@ -152,7 +201,8 @@ class TwoPhaseSession {
     String? runId,
   }) {
     final s = TwoPhaseSession._(config, clock);
-    s.runId = runId ??
+    s.runId =
+        runId ??
         'tp_${config.levelNumber}_${DateTime.now().microsecondsSinceEpoch}';
     s.player = config.startPos;
     s._playerPos = Offset(
@@ -194,19 +244,19 @@ class TwoPhaseSession {
   }
 
   static UiGridPos _step(UiGridPos p, UiDirection d) => switch (d) {
-        UiDirection.up => UiGridPos(p.row - 1, p.col),
-        UiDirection.down => UiGridPos(p.row + 1, p.col),
-        UiDirection.left => UiGridPos(p.row, p.col - 1),
-        UiDirection.right => UiGridPos(p.row, p.col + 1),
-      };
+    UiDirection.up => UiGridPos(p.row - 1, p.col),
+    UiDirection.down => UiGridPos(p.row + 1, p.col),
+    UiDirection.left => UiGridPos(p.row, p.col - 1),
+    UiDirection.right => UiGridPos(p.row, p.col + 1),
+  };
 
   static UiDirection _facingOf(UiGridPos a, UiGridPos b) => b.col > a.col
       ? UiDirection.right
       : b.row > a.row
-          ? UiDirection.down
-          : b.col < a.col
-              ? UiDirection.left
-              : UiDirection.up;
+      ? UiDirection.down
+      : b.col < a.col
+      ? UiDirection.left
+      : UiDirection.up;
 
   static int _dist(UiGridPos a, UiGridPos b) =>
       (a.row - b.row).abs() + (a.col - b.col).abs();
@@ -221,10 +271,10 @@ class TwoPhaseSession {
   bool _open(UiGridPos p) => config.isWalkable(p);
 
   List<UiGridPos> _walkableCells() => [
-        for (var r = 1; r <= config.grid.length; r++)
-          for (var c = 1; c <= config.grid[r - 1].length; c++)
-            if (_open(UiGridPos(r, c))) UiGridPos(r, c),
-      ];
+    for (var r = 1; r <= config.grid.length; r++)
+      for (var c = 1; c <= config.grid[r - 1].length; c++)
+        if (_open(UiGridPos(r, c))) UiGridPos(r, c),
+  ];
 
   Set<UiGridPos> _ray(UiGridPos origin, UiDirection d, {int length = 3}) {
     final out = <UiGridPos>{};
@@ -258,8 +308,7 @@ class TwoPhaseSession {
   }
 
   UiGridPos _pickWaypoint(_TwoPhaseGhost g) {
-    final cells = _walkableCells()
-      ..removeWhere((c) => c == g.pos);
+    final cells = _walkableCells()..removeWhere((c) => c == g.pos);
     if (cells.isEmpty) return g.pos;
     final rng = Random(_seed((g.waypointCount + 1) * 7919));
     return cells[rng.nextInt(cells.length)];
@@ -280,9 +329,9 @@ class TwoPhaseSession {
         }
       }
     }
-    final best = [
-      for (final dir in _dirs) _step(start, dir),
-    ].where((p) => dist.containsKey(p)).toList();
+    final best = [for (final dir in _dirs) _step(start, dir)]
+        .where((p) => dist.containsKey(p))
+        .toList();
     if (best.isEmpty) return null;
     best.sort((a, b) => dist[a]!.compareTo(dist[b]!));
     return best.first;
@@ -320,10 +369,12 @@ class TwoPhaseSession {
     selectedBagIndex = index;
     final slot = bagSlots[index];
     if (slot.isWrong) {
-      notice = UiNoticeMessage(
-        kind: UiNoticeKind.returnAtOrigin,
-        sku: slot.sku,
-        pos: slot.originPos,
+      _showNotice(
+        UiNoticeMessage(
+          kind: UiNoticeKind.returnAtOrigin,
+          sku: slot.sku,
+          pos: slot.originPos,
+        ),
       );
     }
     revision++;
@@ -334,16 +385,20 @@ class TwoPhaseSession {
     if (phase != UiShiftPhase.normal) return false;
     final idx = selectedBagIndex;
     if (idx == null || idx < 0 || idx >= bagSlots.length) {
-      notice = const UiNoticeMessage(kind: UiNoticeKind.returnSelectWrongItem);
+      _showNotice(
+        const UiNoticeMessage(kind: UiNoticeKind.returnSelectWrongItem),
+      );
       return false;
     }
     final slot = bagSlots[idx];
     if (!slot.isWrong) {
-      notice = const UiNoticeMessage(kind: UiNoticeKind.returnSelectWrongItem);
+      _showNotice(
+        const UiNoticeMessage(kind: UiNoticeKind.returnSelectWrongItem),
+      );
       return false;
     }
     if (player != slot.originPos) {
-      notice = const UiNoticeMessage(kind: UiNoticeKind.returnNotAtOrigin);
+      _showNotice(const UiNoticeMessage(kind: UiNoticeKind.returnNotAtOrigin));
       return false;
     }
     // Restore original floor instance with same ID; suppress repickup until exit + re-enter.
@@ -356,7 +411,9 @@ class TwoPhaseSession {
       isDecoy: true,
     );
     suppressedReturnPos = player;
-    notice = UiNoticeMessage(kind: UiNoticeKind.itemReturned, sku: slot.sku);
+    _showNotice(
+      UiNoticeMessage(kind: UiNoticeKind.itemReturned, sku: slot.sku),
+    );
     revision++;
     return true;
   }
@@ -391,7 +448,7 @@ class TwoPhaseSession {
       facing: UiDirection.down,
       nextMoveAt: patrolIntervalMs,
     );
-    notice = const UiNoticeMessage(kind: UiNoticeKind.hauntedCheckoutRearm);
+    _showNotice(const UiNoticeMessage(kind: UiNoticeKind.hauntedCheckoutRearm));
     revision++;
     if (!keepPaused) {
       _clock.reset();
@@ -433,7 +490,7 @@ class TwoPhaseSession {
   }
 
   bool move(UiDirection dir) {
-    if (won != null) return false;
+    if (won != null || isPaused) return false;
     if (phase != UiShiftPhase.normal && phase != UiShiftPhase.haunted) {
       return false;
     }
@@ -441,7 +498,11 @@ class TwoPhaseSession {
       return false;
     }
     final next = _step(player, dir);
-    if (!_open(next)) return false;
+    if (!_open(next)) {
+      _showNotice(const UiNoticeMessage(kind: UiNoticeKind.wallBump));
+      revision++;
+      return false;
+    }
 
     if (phase == UiShiftPhase.normal) {
       return _moveNormal(dir, next);
@@ -460,7 +521,6 @@ class TwoPhaseSession {
     normalSteps++;
     turn++;
     revision++;
-    notice = null;
 
     // Floor pickup at center (unless suppressed after returning on this cell).
     if (suppressedReturnPos != next) {
@@ -474,20 +534,21 @@ class TwoPhaseSession {
       if (found != null) {
         if (bagSlots.length < config.bagCapacity) {
           normalFloor.remove(found.instanceId);
-          bagSlots.add(UiBagSlot(
-            instanceId: found.instanceId,
-            sku: found.sku,
-            isWrong: found.isDecoy,
-            originPos: found.pos,
-          ));
-          if (found.isDecoy) {
-            notice = UiNoticeMessage(
-              kind: UiNoticeKind.wrongPickup,
+          bagSlots.add(
+            UiBagSlot(
+              instanceId: found.instanceId,
               sku: found.sku,
+              isWrong: found.isDecoy,
+              originPos: found.pos,
+            ),
+          );
+          if (found.isDecoy) {
+            _showNotice(
+              UiNoticeMessage(kind: UiNoticeKind.wrongPickup, sku: found.sku),
             );
           }
         } else {
-          notice = const UiNoticeMessage(kind: UiNoticeKind.bagFull);
+          _showNotice(UiNoticeMessage(kind: UiNoticeKind.bagFull));
         }
       }
     }
@@ -511,8 +572,8 @@ class TwoPhaseSession {
 
     final missing = <String>[];
     for (final item in config.normalOrder) {
-      final remaining = (expectedCounts[item.sku] ?? 0) -
-          (actualCounts[item.sku] ?? 0);
+      final remaining =
+          (expectedCounts[item.sku] ?? 0) - (actualCounts[item.sku] ?? 0);
       if (remaining > 0 && !missing.contains(item.sku)) {
         for (var i = 0; i < remaining; i++) {
           missing.add(item.sku);
@@ -540,17 +601,18 @@ class TwoPhaseSession {
       lastMissingSkus = const <String>[];
       lastWrongSkus = const <String>[];
       phase = UiShiftPhase.glitchPending;
-      notice = const UiNoticeMessage(kind: UiNoticeKind.livingOrderAccepted);
+      _showNotice(
+        const UiNoticeMessage(kind: UiNoticeKind.livingOrderAccepted),
+      );
       revision++;
     } else {
-      // Terminal customerDemon failure.
-      pause();
-      lastMissingSkus = missing;
-      lastWrongSkus = wrong;
-      phase = UiShiftPhase.lostCustomerDemon;
-      won = false;
-      lossKind = UiLossKind.customerDemon;
-      revision++;
+      _showNotice(
+        UiNoticeMessage(
+          kind: UiNoticeKind.normalCheckoutIncomplete,
+          missingSkus: missing,
+          wrongSkus: wrong,
+        ),
+      );
     }
   }
 
@@ -568,11 +630,11 @@ class TwoPhaseSession {
     hauntedSteps++;
     turn++;
     revision++;
-    notice = null;
 
     // Puddle slow check.
     if ((wetUntil[next] ?? 0) > now) {
-      final slowMs = sprintState == UiSprintState.armed ||
+      final slowMs =
+          sprintState == UiSprintState.armed ||
               sprintState == UiSprintState.secondStep
           ? 160
           : 240;
@@ -594,9 +656,8 @@ class TwoPhaseSession {
     }
     if (wishStatus == UiWishStatus.empty && next == config.wishPos) {
       wishStatus = UiWishStatus.carried;
-      notice = UiNoticeMessage(
-        kind: UiNoticeKind.wishFound,
-        ghostId: config.ghostId,
+      _showNotice(
+        UiNoticeMessage(kind: UiNoticeKind.wishFound, ghostId: config.ghostId),
       );
     }
 
@@ -614,7 +675,9 @@ class TwoPhaseSession {
 
   void _evaluateHauntedCheckout() {
     if (!hauntedCheckoutArmed) {
-      notice = const UiNoticeMessage(kind: UiNoticeKind.hauntedCheckoutRearm);
+      _showNotice(
+        const UiNoticeMessage(kind: UiNoticeKind.hauntedCheckoutRearm),
+      );
       return;
     }
     final missing = _missingHauntedSkus();
@@ -624,17 +687,19 @@ class TwoPhaseSession {
       won = true;
       revision++;
     } else {
-      notice = UiNoticeMessage(
-        kind: UiNoticeKind.hauntedCheckoutMissing,
-        missingSkus: missing,
+      _showNotice(
+        UiNoticeMessage(
+          kind: UiNoticeKind.hauntedCheckoutMissing,
+          missingSkus: missing,
+        ),
       );
     }
   }
 
   List<String> _missingHauntedSkus() => [
-        for (final item in config.hauntedOrder)
-          if (!hauntedCollected.contains(item.instanceId)) item.sku,
-      ];
+    for (final item in config.hauntedOrder)
+      if (!hauntedCollected.contains(item.instanceId)) item.sku,
+  ];
 
   bool _checkContinuousContact(int now) {
     final g = _ghost;
@@ -733,7 +798,9 @@ class TwoPhaseSession {
 
     if (_checkContinuousContact(now)) return true;
 
-    while (now >= g.nextMoveAt && phase == UiShiftPhase.haunted && _ghost != null) {
+    while (now >= g.nextMoveAt &&
+        phase == UiShiftPhase.haunted &&
+        _ghost != null) {
       final tickTime = g.nextMoveAt;
       final sees = _ghostSeesPlayer(g);
       final distToPlayer = _dist(g.pos, player);
@@ -743,7 +810,7 @@ class TwoPhaseSession {
           g.mode = UiGhostMode.alert;
           g.facing = _facingOf(g.pos, player);
           g.nextMoveAt = tickTime + alertPreparationMs;
-          notice = const UiNoticeMessage(kind: UiNoticeKind.ghostAlert);
+          _showNotice(const UiNoticeMessage(kind: UiNoticeKind.ghostAlert));
           changed = true;
           continue;
         }
@@ -821,17 +888,19 @@ class TwoPhaseSession {
       final g = _ghost!;
       final revealed = _ghostRevealed(g);
       final visible = _ghostVisible(g);
-      ghostList.add(UiGhostRenderData(
-        id: g.id,
-        type: g.type,
-        pos: g.pos,
-        facing: g.facing,
-        mode: g.mode,
-        visible: visible,
-        revealedByFlashlight: revealed,
-        phase: g.steps % 2,
-        motion: g.motion,
-      ));
+      ghostList.add(
+        UiGhostRenderData(
+          id: g.id,
+          type: g.type,
+          pos: g.pos,
+          facing: g.facing,
+          mode: g.mode,
+          visible: visible,
+          revealedByFlashlight: revealed,
+          phase: g.steps % 2,
+          motion: g.motion,
+        ),
+      );
       vision.addAll(_ray(g.pos, g.facing, length: 3));
     }
 
@@ -888,7 +957,9 @@ class TwoPhaseSession {
             assetKey: config.hauntedOrder[i].sku,
             name: config.hauntedOrder[i].sku,
             pos: config.hauntedOrder[i].pos,
-            collected: hauntedCollected.contains(config.hauntedOrder[i].instanceId),
+            collected: hauntedCollected.contains(
+              config.hauntedOrder[i].instanceId,
+            ),
           ),
       ];
       activeFloor = [
@@ -904,11 +975,8 @@ class TwoPhaseSession {
       ];
     }
 
-    final missingHaunted = phase == UiShiftPhase.haunted &&
-            player == config.exitPos &&
-            hauntedCheckoutArmed
-        ? _missingHauntedSkus()
-        : const <String>[];
+    final activeNotice = notice;
+    final missingAtCheckout = activeNotice?.missingSkus ?? const <String>[];
 
     return UiBoardSnapshot(
       runId: runId,
@@ -939,8 +1007,8 @@ class TwoPhaseSession {
       sprintState: sprintState,
       slowRemainingMs: max(0, slowUntil - nowHaunted),
       isPaused: isPaused,
-      earlyExitMissingNames: missingHaunted,
-      earlyExitMissingSkus: missingHaunted,
+      earlyExitMissingNames: missingAtCheckout,
+      earlyExitMissingSkus: missingAtCheckout,
       isTwoPhase: true,
       phase: phase,
       normalSteps: normalSteps,
@@ -955,7 +1023,8 @@ class TwoPhaseSession {
       selectedBagIndex: selectedBagIndex,
       normalOrderSkus: [for (final item in config.normalOrder) item.sku],
       floorItems: activeFloor,
-      wishPocket: phase == UiShiftPhase.haunted ||
+      wishPocket:
+          phase == UiShiftPhase.haunted ||
               phase == UiShiftPhase.liberationPresentation ||
               phase == UiShiftPhase.won ||
               phase == UiShiftPhase.lostGhostCaught
@@ -966,7 +1035,7 @@ class TwoPhaseSession {
             )
           : null,
       hauntedCheckoutArmed: hauntedCheckoutArmed,
-      notice: notice,
+      notice: activeNotice,
       liberationGhostPos: liberationGhostPos,
       liberationGhostFacing: liberationGhostFacing,
       demonMorphActive: phase == UiShiftPhase.lostCustomerDemon,
@@ -982,70 +1051,69 @@ class TwoPhaseSession {
       UiGridPos((p[0] as num).toInt(), (p[1] as num).toInt());
 
   Map<String, dynamic> toJson() => {
-        'twoPhase': true,
-        'mapVersion': config.mapVersion,
-        'rulesVersion': config.rulesVersion,
-        'levelNumber': config.levelNumber,
-        'runId': runId,
-        'revision': revision,
-        'turn': turn,
-        'phase': phase.name,
-        'won': won,
-        'lossKind': lossKind.name,
-        'normalSteps': normalSteps,
-        'hauntedSteps': hauntedSteps,
-        'normalElapsed': normalElapsedMs,
-        'hauntedElapsed': hauntedElapsedMs,
-        'pos': _enc(player),
-        'facing': facing.name,
-        'bagSlots': [
-          for (final slot in bagSlots)
-            {
-              'instanceId': slot.instanceId,
-              'sku': slot.sku,
-              'isWrong': slot.isWrong,
-              'originPos': _enc(slot.originPos),
-            },
-        ],
-        'selectedBagIndex': selectedBagIndex,
-        'normalFloorIds': normalFloor.keys.toList(),
-        if (suppressedReturnPos != null)
-          'suppressedReturnPos': _enc(suppressedReturnPos!),
-        'hauntedSpawned': hauntedSpawned,
-        'hauntedCheckoutArmed': hauntedCheckoutArmed,
-        'hauntedCollected': hauntedCollected.toList(),
-        'wishStatus': wishStatus.name,
-        'ghostLiberated': ghostLiberated,
-        'pendingExactDelivery': pendingExactDelivery,
-        'light': light,
-        'beam': beamFacing.name,
-        'charges': charges,
-        'sprint': sprintState.name,
-        'slow': slowUntil,
-        'water': [
-          for (final e in wetUntil.entries)
-            if (e.value > hauntedElapsedMs) [..._enc(e.key), e.value],
-        ],
-        'lastMissingSkus': lastMissingSkus,
-        'lastWrongSkus': lastWrongSkus,
-        if (_ghost != null)
-          'ghost': {
-            'pos': _enc(_ghost!.pos),
-            'dir': _ghost!.facing.name,
-            'mode': _ghost!.mode.name,
-            'steps': _ghost!.steps,
-            'nextMoveAt': _ghost!.nextMoveAt,
-            'waypointCount': _ghost!.waypointCount,
-            if (_ghost!.waypoint != null) 'waypoint': _enc(_ghost!.waypoint!),
-            if (_ghost!.motion != null &&
-                _ghost!.motion!.endsMs > hauntedElapsedMs)
-              'motion': [
-                _enc(_ghost!.motion!.origin),
-                _ghost!.motion!.startedMs,
-                _ghost!.motion!.durationMs,
-              ],
-          },
-      };
+    'twoPhase': true,
+    'mapVersion': config.mapVersion,
+    'rulesVersion': config.rulesVersion,
+    'levelNumber': config.levelNumber,
+    'runId': runId,
+    'revision': revision,
+    'turn': turn,
+    'phase': phase.name,
+    'won': won,
+    'lossKind': lossKind.name,
+    'normalSteps': normalSteps,
+    'hauntedSteps': hauntedSteps,
+    'normalElapsed': normalElapsedMs,
+    'hauntedElapsed': hauntedElapsedMs,
+    'pos': _enc(player),
+    'facing': facing.name,
+    'bagSlots': [
+      for (final slot in bagSlots)
+        {
+          'instanceId': slot.instanceId,
+          'sku': slot.sku,
+          'isWrong': slot.isWrong,
+          'originPos': _enc(slot.originPos),
+        },
+    ],
+    'selectedBagIndex': selectedBagIndex,
+    'normalFloorIds': normalFloor.keys.toList(),
+    if (suppressedReturnPos != null)
+      'suppressedReturnPos': _enc(suppressedReturnPos!),
+    'hauntedSpawned': hauntedSpawned,
+    'hauntedCheckoutArmed': hauntedCheckoutArmed,
+    'hauntedCollected': hauntedCollected.toList(),
+    'wishStatus': wishStatus.name,
+    'ghostLiberated': ghostLiberated,
+    'pendingExactDelivery': pendingExactDelivery,
+    'light': light,
+    'beam': beamFacing.name,
+    'charges': charges,
+    'sprint': sprintState.name,
+    'slow': slowUntil,
+    'water': [
+      for (final e in wetUntil.entries)
+        if (e.value > hauntedElapsedMs) [..._enc(e.key), e.value],
+    ],
+    'lastMissingSkus': lastMissingSkus,
+    'lastWrongSkus': lastWrongSkus,
+    if (_ghost != null)
+      'ghost': {
+        'pos': _enc(_ghost!.pos),
+        'dir': _ghost!.facing.name,
+        'mode': _ghost!.mode.name,
+        'steps': _ghost!.steps,
+        'nextMoveAt': _ghost!.nextMoveAt,
+        'waypointCount': _ghost!.waypointCount,
+        if (_ghost!.waypoint != null) 'waypoint': _enc(_ghost!.waypoint!),
+        if (_ghost!.motion != null && _ghost!.motion!.endsMs > hauntedElapsedMs)
+          'motion': [
+            _enc(_ghost!.motion!.origin),
+            _ghost!.motion!.startedMs,
+            _ghost!.motion!.durationMs,
+          ],
+      },
+  };
 
   /// Restores a persisted Two-Phase session paused, resolving any committed
   /// `glitchPending` or `liberationPresentation` boundary exactly once.
@@ -1074,12 +1142,14 @@ class TwoPhaseSession {
     // Restore bag & floor.
     for (final rawSlot in (save['bagSlots'] as List<dynamic>? ?? const [])) {
       final m = rawSlot as Map<String, dynamic>;
-      s.bagSlots.add(UiBagSlot(
-        instanceId: m['instanceId'] as String,
-        sku: m['sku'] as String,
-        isWrong: m['isWrong'] as bool,
-        originPos: _dec(m['originPos'] as List<dynamic>),
-      ));
+      s.bagSlots.add(
+        UiBagSlot(
+          instanceId: m['instanceId'] as String,
+          sku: m['sku'] as String,
+          isWrong: m['isWrong'] as bool,
+          originPos: _dec(m['originPos'] as List<dynamic>),
+        ),
+      );
     }
     s.selectedBagIndex = (save['selectedBagIndex'] as num?)?.toInt();
     final floorIds = Set<String>.from(
@@ -1118,10 +1188,10 @@ class TwoPhaseSession {
       final list = w as List<dynamic>;
       s.wetUntil[_dec(list)] = (list[2] as num).toInt();
     }
-    s.lastMissingSkus =
-        (save['lastMissingSkus'] as List<dynamic>? ?? const []).cast<String>();
-    s.lastWrongSkus =
-        (save['lastWrongSkus'] as List<dynamic>? ?? const []).cast<String>();
+    s.lastMissingSkus = (save['lastMissingSkus'] as List<dynamic>? ?? const [])
+        .cast<String>();
+    s.lastWrongSkus = (save['lastWrongSkus'] as List<dynamic>? ?? const [])
+        .cast<String>();
 
     if (save['ghost'] case final Map<String, dynamic> gData
         when !s.ghostLiberated) {
