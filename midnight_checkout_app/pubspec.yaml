@@ -10,6 +10,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.14.0
   sqflite: ^2.4.2
+  webview_flutter: ^4.14.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -31,6 +32,7 @@ flutter:
   assets:
     - assets/backgrounds/
     - assets/backgrounds/two_phase/
+    - assets/board_3d/
     - assets/characters/two_phase/customers/
     - assets/characters/two_phase/demon/
     - assets/characters/two_phase/ghosts/
@@ -43,6 +45,12 @@ flutter:
     - assets/interactables/checkpoints/
     - assets/interactables/portals/
     - assets/interactables/two_phase/wishes/
+    - assets/models_3d/player/
+    - assets/models_3d/ghosts/
+    - assets/models_3d/customers/
+    - assets/models_3d/items/
+    - assets/models_3d/wishes/
+    - assets/models_3d/environment/
     - assets/sprites/
     - assets/story/shift_01/
     - assets/ui/badges/

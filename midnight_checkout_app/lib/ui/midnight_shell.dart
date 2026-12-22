@@ -37,6 +37,9 @@ class MidnightShell extends StatefulWidget {
 class _MidnightShellState extends State<MidnightShell> {
   BoardAtlasBundle? _atlas;
   BoardAtlasBundle? _ownedAtlas;
+  final GlobalKey _gameBoard = GlobalKey();
+  final ValueNotifier<bool> _firstPerson = ValueNotifier(false);
+  String? _cameraRun;
 
   @override
   void initState() {
@@ -57,7 +60,23 @@ class _MidnightShellState extends State<MidnightShell> {
   @override
   void dispose() {
     _ownedAtlas?.dispose();
+    _firstPerson.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant MidnightShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final run = widget.state.activeSnapshot?.runId;
+    if (run != null && run != _cameraRun) {
+      _cameraRun = run;
+      // ValueListenableBuilder may still be mounted under the previous route.
+      if (_firstPerson.value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _cameraRun == run) _firstPerson.value = false;
+        });
+      }
+    }
   }
 
   Widget _buildBaseScreen() {
@@ -96,10 +115,7 @@ class _MidnightShellState extends State<MidnightShell> {
         final level =
             s.selectedLevel ?? (s.levels.isNotEmpty ? s.levels.first : null);
         if (level == null) {
-          return SplashScreen(
-            progress: 1,
-            statusText: tr.splashOrderMissing,
-          );
+          return SplashScreen(progress: 1, statusText: tr.splashOrderMissing);
         }
         return OrderBriefScreen(
           level: level,
@@ -118,10 +134,7 @@ class _MidnightShellState extends State<MidnightShell> {
       case UiScreenRoute.gameplay:
         final snap = s.activeSnapshot;
         if (snap == null) {
-          return SplashScreen(
-            progress: 1,
-            statusText: tr.splashPreparing,
-          );
+          return SplashScreen(progress: 1, statusText: tr.splashPreparing);
         }
         return GameplayScreen(
           snapshot: snap,
@@ -130,6 +143,8 @@ class _MidnightShellState extends State<MidnightShell> {
           callbacks: cb,
           feedbackStream: widget.feedbackStream,
           presentationPaused: s.overlay != UiOverlayKind.none,
+          boardKey: _gameBoard,
+          cameraMode: _firstPerson,
         );
       case UiScreenRoute.caught:
         final result = s.lastResult;
@@ -269,9 +284,7 @@ class _MidnightShellState extends State<MidnightShell> {
         return McConfirmModal(
           key: const Key('overlay_save_error'),
           title: tr.saveErrorTitle,
-          bodyLines: <String>[
-            s.errorMessage ?? tr.saveErrorDefault,
-          ],
+          bodyLines: <String>[s.errorMessage ?? tr.saveErrorDefault],
           primaryLabel: tr.btnRetrySave,
           secondaryLabel: tr.btnBackToMenu,
           onPrimary: cb.onRetrySave,
@@ -285,8 +298,7 @@ class _MidnightShellState extends State<MidnightShell> {
     final snapshot = switch (state.route) {
       UiScreenRoute.caught => state.defeatSnapshot,
       UiScreenRoute.levelComplete ||
-      UiScreenRoute.promotion =>
-        state.victorySnapshot,
+      UiScreenRoute.promotion => state.victorySnapshot,
       _ => null,
     };
     final result = _buildBaseScreen();
@@ -304,6 +316,8 @@ class _MidnightShellState extends State<MidnightShell> {
         callbacks: widget.callbacks,
         victoryAnimation: defeated ? null : animation,
         defeatAnimation: defeated ? animation : null,
+        boardKey: _gameBoard,
+        cameraMode: _firstPerson,
       ),
     );
   }

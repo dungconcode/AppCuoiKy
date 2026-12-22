@@ -10,6 +10,33 @@ class AppStrings {
 
   static AppStrings of(UiLanguage lang) => AppStrings(lang);
 
+  String get adjustBoardCamera => isEn ? 'Adjust view' : 'Chỉnh góc';
+  String get finishBoardCamera => isEn ? 'Done' : 'Xong';
+  String get resetBoardCamera => isEn ? 'Reset view' : 'Đặt lại góc';
+  String get dragBoardCamera => isEn
+      ? 'Drag sideways to rotate, up or down to tilt.'
+      : 'Kéo ngang để xoay, kéo lên hoặc xuống để nâng hạ góc.';
+
+  String get changeBoardView =>
+      isEn ? 'Click to change view' : 'Bấm để đổi góc nhìn';
+
+  String get loadingBoard => isEn ? 'Loading 3D map' : 'Đang tải bản đồ 3D';
+  String get boardLoadFailed =>
+      isEn ? 'Could not load the 3D map.' : 'Không tải được bản đồ 3D.';
+  String get retryBoardLoad => isEn ? 'Reload 3D' : 'Tải lại 3D';
+
+  String boardCameraMode(bool firstPerson) => isEn
+      ? (firstPerson ? '3D · First person' : '3D · Third person')
+      : (firstPerson ? '3D · Góc nhìn thứ 1' : '3D · Góc nhìn thứ 3');
+
+  String boardCameraHint(bool firstPerson) => isEn
+      ? (firstPerson
+            ? 'Controls follow the view. Switch to third person.'
+            : 'Controls follow the grid. Switch to first person.')
+      : (firstPerson
+            ? 'Điều khiển theo hướng nhìn. Chuyển sang góc nhìn thứ 3.'
+            : 'Điều khiển theo hướng lưới. Chuyển sang góc nhìn thứ 1.');
+
   // --- Shift 1 story intro ---
   String get shiftIntroHeader =>
       isEn ? 'SHIFT 01 · PROLOGUE' : 'CA 01 · MỞ ĐẦU';
@@ -21,59 +48,51 @@ class AppStrings {
       isEn ? 'Panel $current of $total' : 'Cảnh $current trên $total';
 
   List<({String title, String caption, String? dialogue})>
-      get shiftIntroPanels => isEn
-          ? const [
-              (
-                title: 'The cost of going home',
-                caption:
-                    'Linh was a university student barely getting by. Her mother was seriously ill back home, so Linh worked every shift she could to pay the medical bills.',
-                dialogue: null
-              ),
-              (
-                title: 'The flyer',
-                caption:
-                    'One morning on her way to class, Linh spotted a flyer from a convenience store she had never seen before. The pay stopped her in her tracks.',
-                dialogue: '30,000,000 VND per day.'
-              ),
-              (
-                title: 'Hired on the spot',
-                caption:
-                    'Linh went to the store that night to apply. The manager wore black from head to toe and a mask with a frozen smile. The moment he saw her, he shook her hand.',
-                dialogue: '“You’re hired. You start tonight.”'
-              ),
-              (
-                title: 'The first shift',
-                caption:
-                    'On Linh’s first shift, the freezer bell rang on its own. The lights flickered. Something moved between the shelves.',
-                dialogue: '“Hello? Is someone there?”'
-              ),
-            ]
-          : const [
-              (
-                title: 'Tiền thuốc cho mẹ',
-                caption:
-                    'Linh là sinh viên đại học, tiền sinh hoạt còn chẳng đủ. Mẹ cô ở quê lâm bệnh nặng, nên Linh nhận hết những ca làm có thể để lo viện phí cho mẹ.',
-                dialogue: null
-              ),
-              (
-                title: 'Tờ tuyển dụng',
-                caption:
-                    'Một buổi sáng trên đường đến lớp, Linh thấy tờ tuyển dụng của một cửa hàng tiện lợi lạ. Mức lương khiến cô dừng bước.',
-                dialogue: '30.000.000 đồng mỗi ngày.'
-              ),
-              (
-                title: 'Nhận việc ngay trong đêm',
-                caption:
-                    'Đêm đó, Linh đến cửa hàng xin việc. Người quản lý mặc đồ đen từ đầu đến chân, đeo chiếc mặt nạ có nụ cười cứng đờ. Vừa thấy Linh, ông đã bắt tay cô.',
-                dialogue: '“Cô được nhận. Bắt đầu ngay tối nay.”'
-              ),
-              (
-                title: 'Ca trực đầu tiên',
-                caption:
-                    'Ngay trong ca đầu, chuông tủ lạnh tự reo. Đèn chớp tắt. Có thứ gì đó vừa lướt qua giữa các dãy kệ.',
-                dialogue: '“Có… có ai ở đó không?”'
-              ),
-            ];
+  get shiftIntroPanels => isEn
+      ? const [
+          (
+            title: 'The cost of going home',
+            caption: 'Linh was a university student barely getting by. Her mother was seriously ill back home, so Linh worked every shift she could to pay the medical bills.',
+            dialogue: null,
+          ),
+          (
+            title: 'The flyer',
+            caption: 'One morning on her way to class, Linh spotted a flyer from a convenience store she had never seen before. The pay stopped her in her tracks.',
+            dialogue: '30,000,000 VND per day.',
+          ),
+          (
+            title: 'Hired on the spot',
+            caption: 'Linh went to the store that night to apply. The manager wore black from head to toe and a mask with a frozen smile. The moment he saw her, he shook her hand.',
+            dialogue: '“You’re hired. You start tonight.”',
+          ),
+          (
+            title: 'The first shift',
+            caption: 'On Linh’s first shift, the freezer bell rang on its own. The lights flickered. Something moved between the shelves.',
+            dialogue: '“Hello? Is someone there?”',
+          ),
+        ]
+      : const [
+          (
+            title: 'Tiền thuốc cho mẹ',
+            caption: 'Linh là sinh viên đại học, tiền sinh hoạt còn chẳng đủ. Mẹ cô ở quê lâm bệnh nặng, nên Linh nhận hết những ca làm có thể để lo viện phí cho mẹ.',
+            dialogue: null,
+          ),
+          (
+            title: 'Tờ tuyển dụng',
+            caption: 'Một buổi sáng trên đường đến lớp, Linh thấy tờ tuyển dụng của một cửa hàng tiện lợi lạ. Mức lương khiến cô dừng bước.',
+            dialogue: '30.000.000 đồng mỗi ngày.',
+          ),
+          (
+            title: 'Nhận việc ngay trong đêm',
+            caption: 'Đêm đó, Linh đến cửa hàng xin việc. Người quản lý mặc đồ đen từ đầu đến chân, đeo chiếc mặt nạ có nụ cười cứng đờ. Vừa thấy Linh, ông đã bắt tay cô.',
+            dialogue: '“Cô được nhận. Bắt đầu ngay tối nay.”',
+          ),
+          (
+            title: 'Ca trực đầu tiên',
+            caption: 'Ngay trong ca đầu, chuông tủ lạnh tự reo. Đèn chớp tắt. Có thứ gì đó vừa lướt qua giữa các dãy kệ.',
+            dialogue: '“Có… có ai ở đó không?”',
+          ),
+        ];
 
   // --- Splash & Main Menu ---
   String get splashLoading =>
@@ -113,15 +132,15 @@ class AppStrings {
       final state = completed
           ? 'COMPLETED'
           : unlocked
-              ? 'UNLOCKED'
-              : 'LOCKED';
+          ? 'UNLOCKED'
+          : 'LOCKED';
       return 'SHIFT $code / $state';
     }
     final state = completed
         ? 'ĐÃ HOÀN THÀNH'
         : unlocked
-            ? 'ĐÃ MỞ'
-            : 'KHÓA';
+        ? 'ĐÃ MỞ'
+        : 'KHÓA';
     return 'CA $code / $state';
   }
 
@@ -199,7 +218,8 @@ class AppStrings {
 
   String get confirmReplaceTitle =>
       isEn ? 'Replace Saved Shift?' : 'Thay phiên đang lưu?';
-  String confirmReplaceSavedInfo(int level, int steps, int got, int total) => isEn
+  String confirmReplaceSavedInfo(int level, int steps, int got, int total) =>
+      isEn
       ? 'Saved Shift $level ($steps steps, $got/$total items) will be overwritten.'
       : 'Phiên dở tại Ca $level ($steps bước, $got/$total món) sẽ bị thay thế.';
   String confirmReplaceTarget(int target) => isEn
@@ -469,49 +489,48 @@ class AppStrings {
 
   // --- SKU, Wish, Customer & Ghost names ---
   String skuName(String sku) => switch (sku) {
-        'bento' => isEn ? 'Bento Box' : 'Hộp cơm',
-        'water' => isEn ? 'Bottled Water' : 'Chai nước',
-        'milk' => isEn ? 'Milk' : 'Sữa',
-        'battery' => isEn ? 'Batteries' : 'Pin',
-        'bread' => isEn ? 'Bread' : 'Bánh mì',
-        'noodles' => isEn ? 'Cup Noodles' : 'Mì ly',
-        'tissues' => isEn ? 'Tissues' : 'Khăn giấy',
-        'flashlight' => isEn ? 'Flashlight' : 'Đèn pin',
-        'manager_key' => isEn ? 'Manager’s Key' : 'Chìa khóa quản lý',
-        _ => sku,
-      };
+    'bento' => isEn ? 'Bento Box' : 'Hộp cơm',
+    'water' => isEn ? 'Bottled Water' : 'Chai nước',
+    'milk' => isEn ? 'Milk' : 'Sữa',
+    'battery' => isEn ? 'Batteries' : 'Pin',
+    'bread' => isEn ? 'Bread' : 'Bánh mì',
+    'noodles' => isEn ? 'Cup Noodles' : 'Mì ly',
+    'tissues' => isEn ? 'Tissues' : 'Khăn giấy',
+    'flashlight' => isEn ? 'Flashlight' : 'Đèn pin',
+    'manager_key' => isEn ? 'Manager’s Key' : 'Chìa khóa quản lý',
+    _ => sku,
+  };
 
   String wishName(String wishId) => switch (wishId) {
-        'wishLighter' => isEn ? 'Brass Lighter' : 'Bật lửa đồng',
-        'wishSealedWater' =>
-          isEn ? 'Sealed Water Bottle' : 'Chai nước còn niêm phong',
-        'wishTowel' => isEn ? 'Folded Towel' : 'Khăn gấp',
-        'wishRaincoat' => isEn ? 'Old Raincoat' : 'Áo mưa cũ',
-        'wishGiftNoodles' => isEn ? 'Gift Noodles' : 'Mì gói buộc nơ',
-        'wishDeskKey' => isEn ? 'Brass Desk Key' : 'Chìa khóa bàn làm việc',
-        _ => wishId,
-      };
+    'wishLighter' => isEn ? 'Brass Lighter' : 'Bật lửa đồng',
+    'wishSealedWater' =>
+      isEn ? 'Sealed Water Bottle' : 'Chai nước còn niêm phong',
+    'wishTowel' => isEn ? 'Folded Towel' : 'Khăn gấp',
+    'wishRaincoat' => isEn ? 'Old Raincoat' : 'Áo mưa cũ',
+    'wishGiftNoodles' => isEn ? 'Gift Noodles' : 'Mì gói buộc nơ',
+    'wishDeskKey' => isEn ? 'Brass Desk Key' : 'Chìa khóa bàn làm việc',
+    _ => wishId,
+  };
 
   String customerName(String customerId) => switch (customerId) {
-        'customer01' => isEn ? 'Night guard' : 'Bảo vệ ca đêm',
-        'customer02' => isEn ? 'Commuter' : 'Khách đi làm',
-        'customer03' =>
-          isEn ? 'Rain-soaked courier' : 'Người giao hàng ướt mưa',
-        'customer04' => isEn ? 'Stock clerk' : 'Nhân viên kiểm kho',
-        'customer05' => isEn ? 'Truck driver' : 'Tài xế xe tải',
-        'customer06' => isEn ? 'Office visitor' : 'Khách đến văn phòng',
-        _ => customerId,
-      };
+    'customer01' => isEn ? 'Night guard' : 'Bảo vệ ca đêm',
+    'customer02' => isEn ? 'Commuter' : 'Khách đi làm',
+    'customer03' => isEn ? 'Rain-soaked courier' : 'Người giao hàng ướt mưa',
+    'customer04' => isEn ? 'Stock clerk' : 'Nhân viên kiểm kho',
+    'customer05' => isEn ? 'Truck driver' : 'Tài xế xe tải',
+    'customer06' => isEn ? 'Office visitor' : 'Khách đến văn phòng',
+    _ => customerId,
+  };
 
   String ghostName(String ghostId) => switch (ghostId) {
-        'ghost01' => isEn ? 'Uncle Tu' : 'Ông Tư',
-        'ghost02' => 'Mai',
-        'ghost03' => isEn ? 'Hue' : 'Huệ',
-        'ghost04' => isEn ? 'Madam Van' : 'Bà Vân',
-        'ghost05' => isEn ? 'Khai' : 'Khải',
-        'ghost06' => isEn ? 'Mr. Lam' : 'Ông Lâm',
-        _ => ghostId,
-      };
+    'ghost01' => isEn ? 'Uncle Tu' : 'Ông Tư',
+    'ghost02' => 'Mai',
+    'ghost03' => isEn ? 'Hue' : 'Huệ',
+    'ghost04' => isEn ? 'Madam Van' : 'Bà Vân',
+    'ghost05' => isEn ? 'Khai' : 'Khải',
+    'ghost06' => isEn ? 'Mr. Lam' : 'Ông Lâm',
+    _ => ghostId,
+  };
 
   // --- Dialogue ---
   String customerOrderLine(String items) =>
@@ -520,80 +539,95 @@ class AppStrings {
       isEn ? 'That isn’t what I ordered.' : 'Đây đâu phải đồ tôi gọi.';
 
   String ghostWishFoundLine(String ghostId) => switch (ghostId) {
-        'ghost01' => isEn
-            ? 'This chipped lighter belongs to the night guard.'
-            : 'Chiếc bật lửa sứt góc này là của bác bảo vệ ca đêm.',
-        'ghost02' => isEn
-            ? 'The seal is untouched. Mai never got her break.'
-            : 'Chai còn nguyên niêm. Chị Mai chưa kịp nghỉ giải lao.',
-        'ghost03' => isEn
-            ? 'Hue always folded her towel this way.'
-            : 'Chị Huệ lúc nào cũng gấp khăn theo kiểu này.',
-        'ghost04' => isEn
-            ? 'Someone hung this raincoat up to dry years ago.'
-            : 'Ai đó treo chiếc áo mưa này hong khô từ nhiều năm trước.',
-        'ghost05' => isEn
-            ? 'These noodles are tied like a gift.'
-            : 'Gói mì này được buộc nơ như một món quà.',
-        'ghost06' => isEn
-            ? 'This little key belongs to a desk drawer.'
-            : 'Chìa nhỏ này dùng mở ngăn bàn làm việc.',
-        _ => '',
-      };
+    'ghost01' =>
+      isEn
+          ? 'This chipped lighter belongs to the night guard.'
+          : 'Chiếc bật lửa sứt góc này là của bác bảo vệ ca đêm.',
+    'ghost02' =>
+      isEn
+          ? 'The seal is untouched. Mai never got her break.'
+          : 'Chai còn nguyên niêm. Chị Mai chưa kịp nghỉ giải lao.',
+    'ghost03' =>
+      isEn
+          ? 'Hue always folded her towel this way.'
+          : 'Chị Huệ lúc nào cũng gấp khăn theo kiểu này.',
+    'ghost04' =>
+      isEn
+          ? 'Someone hung this raincoat up to dry years ago.'
+          : 'Ai đó treo chiếc áo mưa này hong khô từ nhiều năm trước.',
+    'ghost05' =>
+      isEn
+          ? 'These noodles are tied like a gift.'
+          : 'Gói mì này được buộc nơ như một món quà.',
+    'ghost06' =>
+      isEn
+          ? 'This little key belongs to a desk drawer.'
+          : 'Chìa nhỏ này dùng mở ngăn bàn làm việc.',
+    _ => '',
+  };
 
   String ghostCaughtLine(String ghostId) => switch (ghostId) {
-        'ghost01' => isEn
-            ? 'You don’t leave until someone takes your place.'
-            : 'Chưa có người thay thì cô chưa được về.',
-        'ghost02' => isEn
-            ? 'Quiet. I’m still waiting for my break.'
-            : 'Im nào. Tôi vẫn đang chờ tới giờ nghỉ.',
-        'ghost03' => isEn
-            ? 'Your name is on the slip. Come inside.'
-            : 'Trên phiếu có tên cô. Vào đây đi.',
-        'ghost04' => isEn
-            ? 'The count is short. You’ll stay until it balances.'
-            : 'Kiểm kho vẫn còn thiếu. Cô ở lại đến khi đủ.',
-        'ghost05' =>
-          isEn ? 'The truck’s leaving. Get in.' : 'Xe sắp chạy. Lên đi.',
-        'ghost06' => isEn
-            ? 'Write your name on the roster. You take my shift now.'
-            : 'Ghi tên cô vào sổ. Từ giờ cô trực thay tôi.',
-        _ => '',
-      };
+    'ghost01' =>
+      isEn
+          ? 'You don’t leave until someone takes your place.'
+          : 'Chưa có người thay thì cô chưa được về.',
+    'ghost02' =>
+      isEn
+          ? 'Quiet. I’m still waiting for my break.'
+          : 'Im nào. Tôi vẫn đang chờ tới giờ nghỉ.',
+    'ghost03' =>
+      isEn
+          ? 'Your name is on the slip. Come inside.'
+          : 'Trên phiếu có tên cô. Vào đây đi.',
+    'ghost04' =>
+      isEn
+          ? 'The count is short. You’ll stay until it balances.'
+          : 'Kiểm kho vẫn còn thiếu. Cô ở lại đến khi đủ.',
+    'ghost05' => isEn ? 'The truck’s leaving. Get in.' : 'Xe sắp chạy. Lên đi.',
+    'ghost06' =>
+      isEn
+          ? 'Write your name on the roster. You take my shift now.'
+          : 'Ghi tên cô vào sổ. Từ giờ cô trực thay tôi.',
+    _ => '',
+  };
 
   String ghostLiberatedLine(String ghostId) => switch (ghostId) {
-        'ghost01' => isEn
-            ? 'My lighter. I used it on the last break I ever took. Thank you.'
-            : 'Bật lửa của tôi. Lần nghỉ cuối cùng, tôi đã dùng nó. Cảm ơn cô.',
-        'ghost02' => isEn
-            ? 'You kept it cold for me. I can go home now.'
-            : 'Cô vẫn giữ lạnh cho tôi. Giờ tôi về nhà được rồi.',
-        'ghost03' => isEn
-            ? 'It’s dry. I’d forgotten what that felt like.'
-            : 'Khăn còn khô. Tôi quên mất cảm giác ấy rồi.',
-        'ghost04' => isEn
-            ? 'My raincoat. So I really can walk out that door.'
-            : 'Áo mưa của tôi. Vậy là tôi thật sự có thể bước ra khỏi cửa.',
-        'ghost05' => isEn
-            ? 'For my little one. Let me take it home.'
-            : 'Của con tôi. Để tôi mang về cho con.',
-        'ghost06' => isEn
-            ? 'The drawer is open. No one has to sign in after me.'
-            : 'Ngăn bàn đã mở. Sẽ không còn ai phải ghi tên trực sau tôi.',
-        _ => '',
-      };
+    'ghost01' =>
+      isEn
+          ? 'My lighter. I used it on the last break I ever took. Thank you.'
+          : 'Bật lửa của tôi. Lần nghỉ cuối cùng, tôi đã dùng nó. Cảm ơn cô.',
+    'ghost02' =>
+      isEn
+          ? 'You kept it cold for me. I can go home now.'
+          : 'Cô vẫn giữ lạnh cho tôi. Giờ tôi về nhà được rồi.',
+    'ghost03' =>
+      isEn
+          ? 'It’s dry. I’d forgotten what that felt like.'
+          : 'Khăn còn khô. Tôi quên mất cảm giác ấy rồi.',
+    'ghost04' =>
+      isEn
+          ? 'My raincoat. So I really can walk out that door.'
+          : 'Áo mưa của tôi. Vậy là tôi thật sự có thể bước ra khỏi cửa.',
+    'ghost05' =>
+      isEn
+          ? 'For my little one. Let me take it home.'
+          : 'Của con tôi. Để tôi mang về cho con.',
+    'ghost06' =>
+      isEn
+          ? 'The drawer is open. No one has to sign in after me.'
+          : 'Ngăn bàn đã mở. Sẽ không còn ai phải ghi tên trực sau tôi.',
+    _ => '',
+  };
 
   String phaseLabel(UiShiftPhase phase) => switch (phase) {
-        UiShiftPhase.normal => shiftPhaseNormal,
-        UiShiftPhase.glitchPending => shiftPhaseGlitch,
-        UiShiftPhase.haunted ||
-        UiShiftPhase.liberationPresentation ||
-        UiShiftPhase.won ||
-        UiShiftPhase.lostGhostCaught =>
-          shiftPhaseHaunted,
-        UiShiftPhase.lostCustomerDemon => shiftPhaseNormal,
-      };
+    UiShiftPhase.normal => shiftPhaseNormal,
+    UiShiftPhase.glitchPending => shiftPhaseGlitch,
+    UiShiftPhase.haunted ||
+    UiShiftPhase.liberationPresentation ||
+    UiShiftPhase.won ||
+    UiShiftPhase.lostGhostCaught => shiftPhaseHaunted,
+    UiShiftPhase.lostCustomerDemon => shiftPhaseNormal,
+  };
 
   String localizeSkuList(List<String> skus) => skus.map(skuName).join(', ');
 

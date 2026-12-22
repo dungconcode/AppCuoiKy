@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "format": "glTF 2.0 binary",
+  "units": "One world unit per grid tile",
+  "axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X"
+  },
+  "boardSymbols": {
+    "#": "shelf",
+    ".": "floor_basic",
+    "S": "floor_start",
+    "E": [
+      "floor_exit",
+      "register"
+    ],
+    "Q": "floor_checkpoint",
+    "G": "floor_basic",
+    "1-7": "floor_checkpoint"
+  },
+  "assets": {
+    "linh": {
+      "category": "player",
+      "path": "assets/models_3d/player/linh.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "collect",
+        "blocked",
+        "handover",
+        "caught"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 198612,
+      "sources": [
+        "assets/sprites/store_atlas.png",
+        "assets/sprites/store_atlas.json",
+        "../Assets/Characters/00_reference/player_reference.png",
+        "assets/characters/two_phase/player/linh_handover.png",
+        "assets/characters/two_phase/player/linh_demon_recoil.png"
+      ],
+      "loopClips": [
+        "idle",
+        "walk",
+        "run"
+      ]
+    },
+    "ghost01": {
+      "category": "ghosts",
+      "path": "assets/models_3d/ghosts/ghost_01_uncle_tu.glb",
+      "scale": 1,
+      "yOffset": 0.07,
+      "clips": [
+        "patrol",
+        "alert",
+        "chase",
+        "liberate"
+      ],
+      "triangleCount": 2408,
+      "byteSize": 216368,
+      "sources": [
+        "assets/characters/two_phase/ghosts/ghost_01_uncle_tu.png"
+      ],
+      "loopClips": [
+        "patrol",
+        "chase"
+      ]
+    },
+    "ghost02": {
+      "category": "ghosts",
+      "path": "assets/models_3d/ghosts/ghost_02_mai.glb",
+      "scale": 1,
+      "yOffset": 0.07,
+      "clips": [
+        "patrol",
+        "alert",
+        "chase",
+        "liberate"
+      ],
+      "triangleCount": 2408,
+      "byteSize": 223844,
+      "sources": [
+        "assets/characters/two_phase/ghosts/ghost_02_mai.png"
+      ],
+      "loopClips": [
+        "patrol",
+        "chase"
+      ]
+    },
+    "ghost03": {
+      "category": "ghosts",
+      "path": "assets/models_3d/ghosts/ghost_03_hue.glb",
+      "scale": 1,
+      "yOffset": 0.07,
+      "clips": [
+        "patrol",
+        "alert",
+        "chase",
+        "liberate"
+      ],
+      "triangleCount": 2408,
+      "byteSize": 214648,
+      "sources": [
+        "assets/characters/two_phase/ghosts/ghost_03_hue.png"
+      ],
+      "loopClips": [
+        "patrol",
+        "chase"
+      ]
+    },
+    "ghost04": {
+      "category": "ghosts",
+      "path": "assets/models_3d/ghosts/ghost_04_madam_van.glb",
+      "scale": 1,
+      "yOffset": 0.07,
+      "clips": [
+        "patrol",
+        "alert",
+        "chase",
+        "liberate"
+      ],
+      "triangleCount": 2408,
+      "byteSize": 199300,
+      "sources": [
+        "assets/characters/two_phase/ghosts/ghost_04_madam_van.png"
+      ],
+      "loopClips": [
+        "patrol",
+        "chase"
+      ]
+    },
+    "ghost05": {
+      "category": "ghosts",
+      "path": "assets/models_3d/ghosts/ghost_05_khai.glb",
+      "scale": 1,
+      "yOffset": 0.07,
+      "clips": [
+        "patrol",
+        "alert",
+        "chase",
+        "liberate"
+      ],
+      "triangleCount": 2408,
+      "byteSize": 190288,
+      "sources": [
+        "assets/characters/two_phase/ghosts/ghost_05_khai.png"
+      ],
+      "loopClips": [
+        "patrol",
+        "chase"
+      ]
+    },
+    "ghost06": {
+      "category": "ghosts",
+      "path": "assets/models_3d/ghosts/ghost_06_mr_lam.glb",
+      "scale": 1,
+      "yOffset": 0.07,
+      "clips": [
+        "patrol",
+        "alert",
+        "chase",
+        "liberate"
+      ],
+      "triangleCount": 2408,
+      "byteSize": 213532,
+      "sources": [
+        "assets/characters/two_phase/ghosts/ghost_06_mr_lam.png"
+      ],
+      "loopClips": [
+        "patrol",
+        "chase"
+      ]
+    },
+    "customer01": {
+      "category": "customers",
+      "path": "assets/models_3d/customers/customer_01.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "accept"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 147824,
+      "sources": [
+        "assets/characters/two_phase/customers/customer_01_night_guard.png"
+      ],
+      "loopClips": [
+        "idle"
+      ]
+    },
+    "customer02": {
+      "category": "customers",
+      "path": "assets/models_3d/customers/customer_02.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "accept"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 149372,
+      "sources": [
+        "assets/characters/two_phase/customers/customer_02_commuter.png"
+      ],
+      "loopClips": [
+        "idle"
+      ]
+    },
+    "customer03": {
+      "category": "customers",
+      "path": "assets/models_3d/customers/customer_03.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "accept"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 151548,
+      "sources": [
+        "assets/characters/two_phase/customers/customer_03_rain_courier.png"
+      ],
+      "loopClips": [
+        "idle"
+      ]
+    },
+    "customer04": {
+      "category": "customers",
+      "path": "assets/models_3d/customers/customer_04.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "accept"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 145536,
+      "sources": [
+        "assets/characters/two_phase/customers/customer_04_stock_clerk.png"
+      ],
+      "loopClips": [
+        "idle"
+      ]
+    },
+    "customer05": {
+      "category": "customers",
+      "path": "assets/models_3d/customers/customer_05.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "accept"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 148176,
+      "sources": [
+        "assets/characters/two_phase/customers/customer_05_truck_driver.png"
+      ],
+      "loopClips": [
+        "idle"
+      ]
+    },
+    "customer06": {
+      "category": "customers",
+      "path": "assets/models_3d/customers/customer_06.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "idle",
+        "accept"
+      ],
+      "triangleCount": 2400,
+      "byteSize": 145060,
+      "sources": [
+        "assets/characters/two_phase/customers/customer_06_office_visitor.png"
+      ],
+      "loopClips": [
+        "idle"
+      ]
+    },
+    "bento": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_bento.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 26044,
+      "sources": [
+        "assets/interactables/checkpoints/item_bento.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "water": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_water.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 27424,
+      "sources": [
+        "assets/interactables/checkpoints/item_water.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "milk": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_milk.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 28964,
+      "sources": [
+        "assets/interactables/checkpoints/item_milk.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "battery": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_battery.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 25436,
+      "sources": [
+        "assets/interactables/checkpoints/item_battery.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "bread": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_bread.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 29904,
+      "sources": [
+        "assets/interactables/checkpoints/item_bread.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "noodles": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_noodles.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 30408,
+      "sources": [
+        "assets/interactables/checkpoints/item_noodles.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "tissues": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_tissues.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 30728,
+      "sources": [
+        "assets/interactables/checkpoints/item_tissues.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "flashlight": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_flashlight.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 28936,
+      "sources": [
+        "assets/interactables/checkpoints/item_flashlight.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "manager_key": {
+      "category": "items",
+      "path": "assets/models_3d/items/item_manager_key.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 35004,
+      "sources": [
+        "assets/interactables/checkpoints/item_manager_key.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "wishLighter": {
+      "category": "wishes",
+      "path": "assets/models_3d/wishes/wish_01_brass_lighter.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 46608,
+      "sources": [
+        "assets/interactables/two_phase/wishes/wish_01_brass_lighter.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "wishSealedWater": {
+      "category": "wishes",
+      "path": "assets/models_3d/wishes/wish_02_sealed_water_bottle.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 43440,
+      "sources": [
+        "assets/interactables/two_phase/wishes/wish_02_sealed_water_bottle.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "wishTowel": {
+      "category": "wishes",
+      "path": "assets/models_3d/wishes/wish_03_folded_towel.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 48020,
+      "sources": [
+        "assets/interactables/two_phase/wishes/wish_03_folded_towel.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "wishRaincoat": {
+      "category": "wishes",
+      "path": "assets/models_3d/wishes/wish_04_old_raincoat.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 48348,
+      "sources": [
+        "assets/interactables/two_phase/wishes/wish_04_old_raincoat.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "wishGiftNoodles": {
+      "category": "wishes",
+      "path": "assets/models_3d/wishes/wish_05_gift_noodles.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 47764,
+      "sources": [
+        "assets/interactables/two_phase/wishes/wish_05_gift_noodles.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "wishDeskKey": {
+      "category": "wishes",
+      "path": "assets/models_3d/wishes/wish_06_brass_desk_key.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "hover_spin"
+      ],
+      "triangleCount": 900,
+      "byteSize": 40808,
+      "sources": [
+        "assets/interactables/two_phase/wishes/wish_06_brass_desk_key.png"
+      ],
+      "loopClips": [
+        "hover_spin"
+      ]
+    },
+    "floor_basic": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/floor_basic.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 12,
+      "byteSize": 2920,
+      "sources": [
+        "assets/environment/floors/floor_basic.png"
+      ]
+    },
+    "floor_variant": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/floor_variant.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 12,
+      "byteSize": 2952,
+      "sources": [
+        "assets/environment/floors/floor_variant.png"
+      ]
+    },
+    "floor_start": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/floor_start.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 12,
+      "byteSize": 3248,
+      "sources": [
+        "assets/environment/floors/floor_start.png"
+      ]
+    },
+    "floor_checkpoint": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/floor_checkpoint.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 12,
+      "byteSize": 3272,
+      "sources": [
+        "assets/environment/floors/floor_checkpoint.png"
+      ]
+    },
+    "floor_exit": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/floor_exit.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 12,
+      "byteSize": 3268,
+      "sources": [
+        "assets/environment/floors/floor_exit.png"
+      ]
+    },
+    "shelf": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/shelf.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 420,
+      "byteSize": 26864,
+      "sources": [
+        "assets/environment/walls/wall_mask_00.png"
+      ]
+    },
+    "register": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/register.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 122,
+      "byteSize": 15224,
+      "sources": [
+        "assets/interactables/portals/register_open.png"
+      ]
+    },
+    "wet_puddle": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/wet_puddle.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "ripple"
+      ],
+      "triangleCount": 20,
+      "byteSize": 16116,
+      "sources": [
+        "assets/vfx/interaction/puddle.png"
+      ],
+      "loopClips": [
+        "ripple"
+      ]
+    },
+    "flashlight_beam": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/flashlight_beam.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 6,
+      "byteSize": 4200,
+      "sources": [
+        "assets/vfx/interaction/flashlight.png"
+      ]
+    },
+    "ghost_vision": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/ghost_vision.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [],
+      "triangleCount": 14,
+      "byteSize": 2536,
+      "sources": [],
+      "repeatAlongForwardAxis": true
+    },
+    "return_arrow": {
+      "category": "environment",
+      "path": "assets/models_3d/environment/return_arrow.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "clips": [
+        "bob"
+      ],
+      "triangleCount": 336,
+      "byteSize": 23328,
+      "sources": [],
+      "loopClips": [
+        "bob"
+      ]
+    }
+  }
+}

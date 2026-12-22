@@ -7,6 +7,9 @@ import '../board/atlas_cache.dart';
 import '../board/grid_motion.dart';
 import '../board/maze_board_painter.dart';
 import '../board/maze_gesture_layer.dart';
+import '../board_3d/board_3d_frame.dart';
+import '../board_3d/first_person_minimap.dart';
+import '../board_3d/maze_board_3d.dart';
 import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
@@ -32,6 +35,8 @@ class GameplayScreen extends StatefulWidget {
     this.victoryAnimation,
     this.defeatAnimation,
     this.presentationPaused = false,
+    this.boardKey,
+    this.cameraMode,
   });
 
   final UiBoardSnapshot snapshot;
@@ -42,6 +47,8 @@ class GameplayScreen extends StatefulWidget {
   final Animation<double>? victoryAnimation;
   final Animation<double>? defeatAnimation;
   final bool presentationPaused;
+  final GlobalKey? boardKey;
+  final ValueNotifier<bool>? cameraMode;
 
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
@@ -58,17 +65,40 @@ class _GameplayScreenState extends State<GameplayScreen>
   StreamSubscription<UiFeedbackEvent>? _feedbackSub;
 
   UiDirection? _bumpDirection;
+  UiDirection? _gestureFacing;
+  final ValueNotifier<bool> _localCameraMode = ValueNotifier(false);
+  ValueNotifier<bool> get _cameraMode => widget.cameraMode ?? _localCameraMode;
+  final GlobalKey _localBoardKey = GlobalKey();
+  GlobalKey get _boardKey => widget.boardKey ?? _localBoardKey;
+
+  bool _usesFirstPerson(bool requested) => boardUsesFirstPerson(
+    widget.snapshot,
+    requested: requested,
+    presentingOutcome:
+        widget.victoryAnimation != null || widget.defeatAnimation != null,
+  );
+  bool _adjustingCamera = false;
+  double _orbitYaw = 0;
+  double _orbitPitch = 42;
+  BoardMotionCue? _cue;
+  int _cueSerial = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _motion = GridMotion(widget.snapshot.gridRows, widget.snapshot.playerPos,
-        widget.snapshot.playerFacing, widget.callbacks.onMove,
-        onBlocked: widget.callbacks.onMove);
+    _motion = GridMotion(
+      widget.snapshot.gridRows,
+      widget.snapshot.playerPos,
+      widget.snapshot.playerFacing,
+      widget.callbacks.onMove,
+      onBlocked: widget.callbacks.onMove,
+    );
     _movementTicker = createTicker(_tickMovement);
     _ghostIdleController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1400));
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
     _syncGhostClock();
     _bumpController = AnimationController(
       vsync: this,
@@ -83,7 +113,8 @@ class _GameplayScreenState extends State<GameplayScreen>
         (elapsed - _lastFrame).inMicroseconds / Duration.microsecondsPerSecond;
     _lastFrame = elapsed;
     if (!widget.snapshot.inputLocked && !widget.snapshot.isSlowed) {
-      final sprint = widget.snapshot.sprintState == UiSprintState.armed ||
+      final sprint =
+          widget.snapshot.sprintState == UiSprintState.armed ||
           widget.snapshot.sprintState == UiSprintState.secondStep;
       _motion.advance(seconds, sprint: sprint);
       widget.callbacks.onPlayerPosition?.call(
@@ -97,8 +128,22 @@ class _GameplayScreenState extends State<GameplayScreen>
   }
 
   void _steer(JoystickInput? input, {bool singleStep = false}) {
-    _motion.steer(widget.snapshot.inputLocked ? null : input,
-        singleStep: singleStep);
+    if (input == null || singleStep || widget.snapshot.inputLocked) {
+      _gestureFacing = null;
+    }
+    if (input != null && _cameraMode.value) {
+      final facing = singleStep
+          ? _motion.facing
+          : (_gestureFacing ??= _motion.facing);
+      input = (
+        direction: directionInCamera(input.direction, facing),
+        run: input.run,
+      );
+    }
+    _motion.steer(
+      widget.snapshot.inputLocked ? null : input,
+      singleStep: singleStep,
+    );
     if (_motion.input == null) {
       _movementTicker.stop();
     } else if (!_movementTicker.isActive) {
@@ -109,6 +154,28 @@ class _GameplayScreenState extends State<GameplayScreen>
 
   void _singleStep(UiDirection direction) =>
       _steer((direction: direction, run: false), singleStep: true);
+
+  void _toggleCamera() {
+    _steer(null);
+    if (_adjustingCamera) setState(() => _adjustingCamera = false);
+    _cameraMode.value = !_cameraMode.value;
+  }
+
+  void _dragCamera(DragUpdateDetails details) {
+    setState(() {
+      _orbitYaw = (_orbitYaw - details.delta.dx * .55) % 360;
+      _orbitPitch = (_orbitPitch - details.delta.dy * .32)
+          .clamp(28.0, 78.0)
+          .toDouble();
+    });
+  }
+
+  void _resetCamera() {
+    setState(() {
+      _orbitYaw = 0;
+      _orbitPitch = 42;
+    });
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -131,7 +198,11 @@ class _GameplayScreenState extends State<GameplayScreen>
     _feedbackSub = widget.feedbackStream?.listen((event) {
       if (!mounted) return;
       if (event.kind == UiFeedbackKind.wallBump && event.direction != null) {
-        setState(() => _bumpDirection = event.direction);
+        setState(() {
+          _bumpDirection = event.direction;
+          _cue = BoardMotionCue.blocked;
+          _cueSerial++;
+        });
         if (widget.settings.reduceMotion) {
           _bumpController.value = 1.0;
           Future<void>.delayed(const Duration(milliseconds: 150), () {
@@ -153,13 +224,32 @@ class _GameplayScreenState extends State<GameplayScreen>
     _motion.onArrive = widget.callbacks.onMove;
     _motion.onBlocked = widget.callbacks.onMove;
     final changedRun = oldWidget.snapshot.runId != widget.snapshot.runId;
+    if (changedRun) {
+      _adjustingCamera = false;
+      _orbitYaw = 0;
+      _orbitPitch = 42;
+    }
+    final before = oldWidget.snapshot;
+    final after = widget.snapshot;
+    if (!changedRun &&
+        before.phase == after.phase &&
+        (after.collectedCount > before.collectedCount ||
+            after.bagSlots.length > before.bagSlots.length ||
+            (after.wishPocket?.carried == true &&
+                before.wishPocket?.carried != true))) {
+      _cue = BoardMotionCue.collect;
+      _cueSerial++;
+    }
     if (changedRun || widget.snapshot.inputLocked) _steer(null);
     if (changedRun ||
         widget.snapshot.inputLocked ||
         oldWidget.snapshot.playerPos != widget.snapshot.playerPos) {
       _motion.rows = widget.snapshot.gridRows;
-      _motion.reconcile(widget.snapshot.playerPos, widget.snapshot.playerFacing,
-          reset: changedRun);
+      _motion.reconcile(
+        widget.snapshot.playerPos,
+        widget.snapshot.playerFacing,
+        reset: changedRun,
+      );
     }
     if (oldWidget.snapshot.playerPos == widget.snapshot.playerPos &&
         oldWidget.snapshot.playerFacing != widget.snapshot.playerFacing) {
@@ -178,6 +268,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     _motion.dispose();
     _ghostIdleController.dispose();
     _bumpController.dispose();
+    _localCameraMode.dispose();
     super.dispose();
   }
 
@@ -185,6 +276,8 @@ class _GameplayScreenState extends State<GameplayScreen>
   Widget build(BuildContext context) {
     final snap = widget.snapshot;
     final caCode = snap.levelNumber.toString().padLeft(2, '0');
+    final tr = AppStrings.of(widget.settings.language);
+    final boardState = _boardKey.currentState as MazeBoard3dState?;
 
     return Scaffold(
       backgroundColor: AppColors.floorBase,
@@ -204,60 +297,195 @@ class _GameplayScreenState extends State<GameplayScreen>
                 // Top Glass HUD
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                  child: _GameplayHudCard(
-                    caCode: caCode,
-                    snapshot: snap,
-                    language: widget.settings.language,
-                    onSettings: widget.callbacks.onOpenSettings,
-                    onPause: widget.callbacks.onPause,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _cameraMode,
+                    builder: (context, firstPerson, _) => _GameplayHudCard(
+                      caCode: caCode,
+                      snapshot: snap,
+                      language: widget.settings.language,
+                      onPause: widget.callbacks.onPause,
+                      firstPerson: _usesFirstPerson(firstPerson),
+                      onToggleCamera: _toggleCamera,
+                    ),
                   ),
                 ),
 
-                // Square edge-to-edge maze board
+                // Full gameplay viewport. Keep the 2D fallback square.
                 Expanded(
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 1.0,
-                      child: MazeGestureLayer(
-                        key: const Key('maze_gesture_layer'),
-                        enabled: !snap.inputLocked && !snap.isSlowed,
-                        onSwipeDirection: _singleStep,
-                        child: AnimatedBuilder(
-                          animation: Listenable.merge(<Listenable>[
-                            _motion,
-                            if (widget.victoryAnimation case final celebration?)
-                              celebration,
-                            if (widget.defeatAnimation case final defeat?)
-                              defeat,
-                            _ghostIdleController,
-                            _bumpController,
-                          ]),
-                          builder: (context, _) {
-                            return CustomPaint(
-                              key: const Key('maze_board_canvas'),
-                              painter: MazeBoardPainter(
-                                snapshot: snap,
-                                atlas: widget.atlas,
-                                playerPosition: _motion.position,
-                                victoryProgress: widget.victoryAnimation?.value,
-                                defeatProgress: widget.defeatAnimation?.value,
-                                playerFacing: _motion.facing,
-                                playerWalkCycle:
-                                    _motion.moving ? _motion.walkCycle : null,
-                                ghostElapsedMs: (snap.isTwoPhase
-                                        ? snap.hauntedElapsedMs
-                                        : snap.elapsedMs) +
-                                    _ghostFrameClock.elapsedMilliseconds,
-                                ghostIdlePhase: _ghostIdleController.value,
-                                wallBumpDirection: _bumpDirection,
-                                wallBumpIntensity: _bumpController.value,
-                                reduceMotion: widget.settings.reduceMotion,
-                              ),
-                              size: Size.infinite,
-                            );
+                  child: MazeGestureLayer(
+                    key: const Key('maze_gesture_layer'),
+                    enabled:
+                        !snap.inputLocked &&
+                        !snap.isSlowed &&
+                        !_adjustingCamera,
+                    onSwipeDirection: _singleStep,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge(<Listenable>[
+                        _motion,
+                        _cameraMode,
+                        if (widget.victoryAnimation case final celebration?)
+                          celebration,
+                        if (widget.defeatAnimation case final defeat?) defeat,
+                        _ghostIdleController,
+                        _bumpController,
+                      ]),
+                      builder: (context, _) {
+                        final elapsed =
+                            (snap.isTwoPhase
+                                ? snap.hauntedElapsedMs
+                                : snap.elapsedMs) +
+                            _ghostFrameClock.elapsedMilliseconds;
+                        final firstPerson = _usesFirstPerson(_cameraMode.value);
+                        final canAdjust =
+                            !_cameraMode.value &&
+                            !snap.inputLocked &&
+                            !widget.presentationPaused;
+                        final board = MazeBoard3d(
+                          key: _boardKey,
+                          onLoadChanged: () {
+                            if (mounted) setState(() {});
                           },
-                        ),
-                      ),
+                          frame: {
+                            ...board3dFrame(
+                              snapshot: snap,
+                              player: _motion.position,
+                              facing: _motion.facing,
+                              moving: _motion.moving,
+                              running:
+                                  _motion.input?.run == true ||
+                                  snap.sprintState == UiSprintState.armed ||
+                                  snap.sprintState == UiSprintState.secondStep,
+                              ghostElapsedMs: elapsed,
+                              firstPerson: firstPerson,
+                              reduceMotion: widget.settings.reduceMotion,
+                              presentationPaused: widget.presentationPaused,
+                              cueSerial: _cueSerial,
+                              orbitYaw: _orbitYaw,
+                              orbitPitch: _orbitPitch,
+                              cue: _cue,
+                              victoryProgress: widget.victoryAnimation?.value,
+                              defeatProgress: widget.defeatAnimation?.value,
+                            ),
+                            if (firstPerson)
+                              'minimapCorner':
+                                  FirstPersonMinimap.extent +
+                                  FirstPersonMinimap.inset,
+                          },
+                          fallback: Center(
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: CustomPaint(
+                                key: const Key('maze_board_canvas'),
+                                painter: MazeBoardPainter(
+                                  snapshot: snap,
+                                  atlas: widget.atlas,
+                                  playerPosition: _motion.position,
+                                  victoryProgress:
+                                      widget.victoryAnimation?.value,
+                                  defeatProgress: widget.defeatAnimation?.value,
+                                  playerFacing: _motion.facing,
+                                  playerWalkCycle: _motion.moving
+                                      ? _motion.walkCycle
+                                      : null,
+                                  ghostElapsedMs: elapsed,
+                                  ghostIdlePhase: _ghostIdleController.value,
+                                  wallBumpDirection: _bumpDirection,
+                                  wallBumpIntensity: _bumpController.value,
+                                  reduceMotion: widget.settings.reduceMotion,
+                                ),
+                                size: Size.infinite,
+                              ),
+                            ),
+                          ),
+                        );
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            GestureDetector(
+                              key: const Key('board_camera_drag'),
+                              behavior: HitTestBehavior.opaque,
+                              onPanUpdate: canAdjust && _adjustingCamera
+                                  ? _dragCamera
+                                  : null,
+                              child: board,
+                            ),
+                            if (firstPerson)
+                              Positioned(
+                                top: FirstPersonMinimap.inset,
+                                right: FirstPersonMinimap.inset,
+                                width: FirstPersonMinimap.extent,
+                                height: FirstPersonMinimap.extent,
+                                child: IgnorePointer(
+                                  child: CustomPaint(
+                                    key: const Key('first_person_minimap'),
+                                    painter: FirstPersonMinimap(
+                                      snapshot: snap,
+                                      player: _motion.position,
+                                      facing: _motion.facing,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            if (canAdjust)
+                              Positioned(
+                                right: 8,
+                                top: 8,
+                                child: GlassSurface(
+                                  fillOpacity: .92,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (_adjustingCamera)
+                                        IconButton(
+                                          key: const Key('board_camera_reset'),
+                                          tooltip: tr.resetBoardCamera,
+                                          onPressed: _resetCamera,
+                                          icon: const Icon(Icons.restart_alt),
+                                        ),
+                                      TextButton.icon(
+                                        key: const Key('board_camera_adjust'),
+                                        onPressed: () {
+                                          _steer(null);
+                                          setState(
+                                            () => _adjustingCamera =
+                                                !_adjustingCamera,
+                                          );
+                                        },
+                                        icon: Icon(
+                                          _adjustingCamera
+                                              ? Icons.check
+                                              : Icons.threed_rotation,
+                                        ),
+                                        label: Text(
+                                          _adjustingCamera
+                                              ? tr.finishBoardCamera
+                                              : tr.adjustBoardCamera,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            if (canAdjust && _adjustingCamera)
+                              Positioned(
+                                left: 16,
+                                right: 16,
+                                bottom: 10,
+                                child: IgnorePointer(
+                                  child: GlassSurface(
+                                    fillOpacity: .88,
+                                    padding: const EdgeInsets.all(8),
+                                    child: Text(
+                                      tr.dragBoardCamera,
+                                      textAlign: TextAlign.center,
+                                      style: AppTypography.body(12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -296,7 +524,12 @@ class _GameplayScreenState extends State<GameplayScreen>
                   onPulse: _singleStep,
                   onWait: widget.callbacks.onWait,
                   onToggleFlashlight: widget.callbacks.onToggleFlashlight,
-                  onAimFlashlight: widget.callbacks.onAimFlashlight,
+                  onAimFlashlight: (direction) =>
+                      widget.callbacks.onAimFlashlight(
+                        _cameraMode.value
+                            ? directionInCamera(direction, _motion.facing)
+                            : direction,
+                      ),
                   onArmSprint: widget.callbacks.onArmSprint,
                 ),
               ],
@@ -318,8 +551,10 @@ class _GameplayScreenState extends State<GameplayScreen>
                   );
                 },
                 child: snap.demonMorphActive && !widget.settings.reduceMotion
-                    ? const McAssetImage(UiAssets.demonLungeMatte,
-                        fit: BoxFit.cover)
+                    ? const McAssetImage(
+                        UiAssets.demonLungeMatte,
+                        fit: BoxFit.cover,
+                      )
                     : null,
               ),
             ),
@@ -342,7 +577,88 @@ class _GameplayScreenState extends State<GameplayScreen>
               onComplete: () => widget.callbacks.onCompleteLiberation?.call(),
               onSkip: () => widget.callbacks.onSkipLiberation?.call(),
             ),
+          if (MazeBoard3d.usesWebView)
+            Positioned.fill(
+              child: Board3dLoadingOverlay(
+                status: boardState?.loadFor(snap.runId) ?? Board3dLoad.loading,
+                reduceMotion: widget.settings.reduceMotion,
+                language: widget.settings.language,
+                onRetry: boardState?.retry,
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+class Board3dLoadingOverlay extends StatefulWidget {
+  const Board3dLoadingOverlay({
+    super.key,
+    required this.status,
+    required this.reduceMotion,
+    required this.language,
+    this.onRetry,
+  });
+
+  final Board3dLoad status;
+  final bool reduceMotion;
+  final UiLanguage language;
+  final VoidCallback? onRetry;
+
+  @override
+  State<Board3dLoadingOverlay> createState() => _Board3dLoadingOverlayState();
+}
+
+class _Board3dLoadingOverlayState extends State<Board3dLoadingOverlay> {
+  bool get _presented => widget.status == Board3dLoad.presented;
+  late bool _revealed = _presented;
+
+  @override
+  void didUpdateWidget(covariant Board3dLoadingOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_presented || widget.reduceMotion) _revealed = _presented;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = AppStrings.of(widget.language);
+    return IgnorePointer(
+      ignoring: _revealed,
+      child: AnimatedOpacity(
+        opacity: _presented ? 0 : 1,
+        duration: _presented && !widget.reduceMotion
+            ? const Duration(milliseconds: 400)
+            : Duration.zero,
+        curve: Curves.easeOut,
+        onEnd: () {
+          if (_presented && !_revealed) setState(() => _revealed = true);
+        },
+        child: _revealed
+            ? const SizedBox.expand()
+            : Listener(
+                behavior: HitTestBehavior.opaque,
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: Center(
+                    child: widget.status == Board3dLoad.failed
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(tr.boardLoadFailed),
+                              TextButton(
+                                onPressed: widget.onRetry,
+                                child: Text(tr.retryBoardLoad),
+                              ),
+                            ],
+                          )
+                        : CircularProgressIndicator(
+                            color: AppColors.mintSoft,
+                            semanticsLabel: tr.loadingBoard,
+                          ),
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -353,15 +669,17 @@ class _GameplayHudCard extends StatelessWidget {
     required this.caCode,
     required this.snapshot,
     required this.language,
-    required this.onSettings,
     required this.onPause,
+    required this.firstPerson,
+    required this.onToggleCamera,
   });
 
   final String caCode;
   final UiBoardSnapshot snapshot;
   final UiLanguage language;
-  final VoidCallback onSettings;
   final VoidCallback onPause;
+  final bool firstPerson;
+  final VoidCallback? onToggleCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -397,18 +715,13 @@ class _GameplayHudCard extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(11,
-                          color: AppColors.secondaryText),
+                      style: AppTypography.body(
+                        11,
+                        color: AppColors.secondaryText,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 6),
-              _HudCircleButton(
-                key: const Key('hud_btn_settings'),
-                iconName: 'settings',
-                semanticLabel: tr.btnSettings,
-                onTap: onSettings,
               ),
               const SizedBox(width: 6),
               _HudCircleButton(
@@ -429,8 +742,10 @@ class _GameplayHudCard extends StatelessWidget {
                 GlassSurface(
                   borderRadius: 8,
                   fillOpacity: 0.55,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   child: Text(
                     tr.hudOrderPrefix(snapshot.levelNumber),
                     style: AppTypography.heading(10, color: AppColors.light),
@@ -456,33 +771,110 @@ class _GameplayHudCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 4,
             children: <Widget>[
-              _HudMetricPill(
-                key: const Key('hud_metric_clock'),
-                iconName: 'timer',
-                value: formatHudClock(snapshot.elapsedMs),
-                semanticLabel:
-                    '${tr.rowTime} ${formatHudClock(snapshot.elapsedMs)}',
-              ),
-              _HudMetricPill(
-                key: const Key('hud_metric_steps'),
-                iconName: 'steps',
-                value: '${snapshot.steps}',
-                semanticLabel:
-                    '${snapshot.steps} ${tr.isEn ? 'steps' : 'bước'}',
-              ),
-              _HudMetricPill(
-                key: const Key('hud_metric_items'),
-                iconName: 'basket',
-                value:
-                    snapshot.isTwoPhase && snapshot.phase == UiShiftPhase.normal
-                        ? '${snapshot.bagSlots.length}/${snapshot.bagCapacity}'
-                        : '${snapshot.collectedCount}/${snapshot.totalItems}',
-                semanticLabel:
-                    snapshot.isTwoPhase && snapshot.phase == UiShiftPhase.normal
-                        ? tr.bagCapacity(
-                            snapshot.bagSlots.length, snapshot.bagCapacity)
-                        : tr.hauntedCargoProgress(
-                            snapshot.collectedCount, snapshot.totalItems),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        _HudMetricPill(
+                          key: const Key('hud_metric_clock'),
+                          iconName: 'timer',
+                          value: formatHudClock(snapshot.elapsedMs),
+                          semanticLabel:
+                              '${tr.rowTime} ${formatHudClock(snapshot.elapsedMs)}',
+                        ),
+                        const SizedBox(width: 5),
+                        _HudMetricPill(
+                          key: const Key('hud_metric_steps'),
+                          iconName: 'steps',
+                          value: '${snapshot.steps}',
+                          semanticLabel:
+                              '${snapshot.steps} ${tr.isEn ? 'steps' : 'bước'}',
+                        ),
+                        const SizedBox(width: 5),
+                        _HudMetricPill(
+                          key: const Key('hud_metric_items'),
+                          iconName: 'basket',
+                          value:
+                              snapshot.isTwoPhase &&
+                                  snapshot.phase == UiShiftPhase.normal
+                              ? '${snapshot.bagSlots.length}/${snapshot.bagCapacity}'
+                              : '${snapshot.collectedCount}/${snapshot.totalItems}',
+                          semanticLabel:
+                              snapshot.isTwoPhase &&
+                                  snapshot.phase == UiShiftPhase.normal
+                              ? tr.bagCapacity(
+                                  snapshot.bagSlots.length,
+                                  snapshot.bagCapacity,
+                                )
+                              : tr.hauntedCargoProgress(
+                                  snapshot.collectedCount,
+                                  snapshot.totalItems,
+                                ),
+                        ),
+                        if (onToggleCamera != null) ...[
+                          const SizedBox(width: 5),
+                          Tooltip(
+                            message:
+                                '${tr.boardCameraMode(firstPerson)}. '
+                                '${tr.boardCameraHint(firstPerson)}',
+                            child: OutlinedButton.icon(
+                              key: const Key('hud_camera_3d_toggle'),
+                              onPressed: snapshot.inputLocked
+                                  ? null
+                                  : onToggleCamera,
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(52, 30),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                shape: const StadiumBorder(),
+                                foregroundColor: firstPerson
+                                    ? AppColors.light
+                                    : AppColors.mintSoft,
+                                backgroundColor: firstPerson
+                                    ? const Color(0xCC1C554F)
+                                    : const Color(0xAA122D36),
+                                side: BorderSide(
+                                  color: AppColors.mintSoft.withValues(
+                                    alpha: firstPerson ? .85 : .5,
+                                  ),
+                                ),
+                                iconSize: 15,
+                              ),
+                              icon: Icon(
+                                firstPerson
+                                    ? Icons.visibility_outlined
+                                    : Icons.videocam_outlined,
+                              ),
+                              label: Text(
+                                firstPerson ? '1P' : '3P',
+                                style: AppTypography.metric(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (onToggleCamera != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          tr.changeBoardView,
+                          style: AppTypography.body(
+                            10,
+                            color: AppColors.mintSoft,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               if (snapshot.isTwoPhase && snapshot.wishPocket != null)
                 TwoPhaseWishPocketPill(
@@ -571,8 +963,10 @@ class _HudMetricPill extends StatelessWidget {
           children: <Widget>[
             McIcon(iconName, size: 17, color: AppColors.goldLight),
             const SizedBox(width: 6),
-            Text(value,
-                style: AppTypography.metric(14, color: AppColors.light)),
+            Text(
+              value,
+              style: AppTypography.metric(14, color: AppColors.light),
+            ),
           ],
         ),
       ),
@@ -596,8 +990,9 @@ class _OrderStatusBanner extends StatelessWidget {
     final tr = AppStrings.of(language);
     final missing = snapshot.earlyExitMissingNames;
     final hasEarlyExit = missing.isNotEmpty;
-    final noticeText =
-        snapshot.isTwoPhase ? tr.localizeNotice(snapshot.notice) : null;
+    final noticeText = snapshot.isTwoPhase
+        ? tr.localizeNotice(snapshot.notice)
+        : null;
 
     if (snapshot.isTwoPhase) {
       final orderHeader = snapshot.phase == UiShiftPhase.normal
@@ -629,7 +1024,9 @@ class _OrderStatusBanner extends StatelessWidget {
                   for (final item in snapshot.items)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: item.collected
                             ? const Color(0x441A4D3E)
@@ -662,21 +1059,25 @@ class _OrderStatusBanner extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             tr.skuName(item.assetKey),
-                            style: AppTypography.heading(
-                              11,
-                              color: item.collected
-                                  ? AppColors.mutedText
-                                  : AppColors.goldLight,
-                            ).copyWith(
-                              decoration: item.collected
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
-                            ),
+                            style:
+                                AppTypography.heading(
+                                  11,
+                                  color: item.collected
+                                      ? AppColors.mutedText
+                                      : AppColors.goldLight,
+                                ).copyWith(
+                                  decoration: item.collected
+                                      ? TextDecoration.lineThrough
+                                      : TextDecoration.none,
+                                ),
                           ),
                           if (item.collected) ...<Widget>[
                             const SizedBox(width: 3),
-                            const Icon(Icons.check,
-                                size: 12, color: AppColors.mint),
+                            const Icon(
+                              Icons.check,
+                              size: 12,
+                              color: AppColors.mint,
+                            ),
                           ],
                         ],
                       ),
@@ -685,15 +1086,19 @@ class _OrderStatusBanner extends StatelessWidget {
                     Container(
                       key: const Key('slow_status_badge'),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.puddleFill,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         tr.badgeSlowed,
-                        style:
-                            AppTypography.heading(10, color: AppColors.light),
+                        style: AppTypography.heading(
+                          10,
+                          color: AppColors.light,
+                        ),
                       ),
                     ),
                 ],
@@ -715,9 +1120,11 @@ class _OrderStatusBanner extends StatelessWidget {
                         snapshot.earlyExitMissingSkus.length,
                         tr.localizeSkuList(snapshot.earlyExitMissingSkus),
                       ),
-                  key: Key(hasEarlyExit
-                      ? 'early_exit_banner_text'
-                      : 'two_phase_notice_text'),
+                  key: Key(
+                    hasEarlyExit
+                        ? 'early_exit_banner_text'
+                        : 'two_phase_notice_text',
+                  ),
                   style: AppTypography.body(12, color: AppColors.goldLight),
                 ),
               ],
@@ -768,23 +1175,26 @@ class _OrderStatusBanner extends StatelessWidget {
                   text: TextSpan(
                     style: AppTypography.body(12, color: AppColors.light),
                     children: <InlineSpan>[
-                      for (var i = 0;
-                          i < snapshot.items.length;
-                          i++) ...<InlineSpan>[
+                      for (
+                        var i = 0;
+                        i < snapshot.items.length;
+                        i++
+                      ) ...<InlineSpan>[
                         TextSpan(
                           text: snapshot.isTwoPhase
                               ? tr.skuName(snapshot.items[i].assetKey)
                               : tr.localizeItemName(snapshot.items[i].name),
-                          style: AppTypography.heading(
-                            12,
-                            color: snapshot.items[i].collected
-                                ? AppColors.mutedText
-                                : AppColors.goldLight,
-                          ).copyWith(
-                            decoration: snapshot.items[i].collected
-                                ? TextDecoration.lineThrough
-                                : TextDecoration.none,
-                          ),
+                          style:
+                              AppTypography.heading(
+                                12,
+                                color: snapshot.items[i].collected
+                                    ? AppColors.mutedText
+                                    : AppColors.goldLight,
+                              ).copyWith(
+                                decoration: snapshot.items[i].collected
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
+                              ),
                         ),
                         if (i < snapshot.items.length - 1)
                           const TextSpan(
@@ -854,8 +1264,8 @@ class _GhostWishHintRow extends StatelessWidget {
     final rimColor = liberated
         ? AppColors.mint
         : carried
-            ? const Color(0xFFFFD873)
-            : const Color(0xFFC59CFF);
+        ? const Color(0xFFFFD873)
+        : const Color(0xFFC59CFF);
 
     return Wrap(
       key: const Key('ghost_wish_hint_row'),
@@ -904,11 +1314,13 @@ class _GhostWishHintRow extends StatelessWidget {
             color: liberated
                 ? const Color(0x441A4D3E)
                 : carried
-                    ? const Color(0x664D340E)
-                    : const Color(0x55221636),
+                ? const Color(0x664D340E)
+                : const Color(0x55221636),
             borderRadius: BorderRadius.circular(8),
-            border:
-                Border.all(color: rimColor.withValues(alpha: 0.85), width: 1),
+            border: Border.all(
+              color: rimColor.withValues(alpha: 0.85),
+              width: 1,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -926,26 +1338,30 @@ class _GhostWishHintRow extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 tr.wishName(wish.wishId),
-                style: AppTypography.heading(
-                  11,
-                  color: liberated
-                      ? AppColors.mutedText
-                      : carried
+                style:
+                    AppTypography.heading(
+                      11,
+                      color: liberated
+                          ? AppColors.mutedText
+                          : carried
                           ? const Color(0xFFFFE59A)
                           : AppColors.light,
-                ).copyWith(
-                  decoration: liberated
-                      ? TextDecoration.lineThrough
-                      : TextDecoration.none,
-                ),
+                    ).copyWith(
+                      decoration: liberated
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
+                    ),
               ),
               if (liberated) ...<Widget>[
                 const SizedBox(width: 3),
                 const Icon(Icons.check, size: 12, color: AppColors.mint),
               ] else if (carried) ...<Widget>[
                 const SizedBox(width: 4),
-                const Icon(Icons.auto_awesome,
-                    size: 12, color: Color(0xFFFFD873)),
+                const Icon(
+                  Icons.auto_awesome,
+                  size: 12,
+                  color: Color(0xFFFFD873),
+                ),
               ],
             ],
           ),
