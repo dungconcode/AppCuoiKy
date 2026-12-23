@@ -14,6 +14,7 @@ import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/ui_assets.dart';
+import '../widgets/camera_fx.dart';
 import '../widgets/gameplay_controls.dart';
 import '../widgets/mc_asset_image.dart';
 import '../widgets/mc_glass.dart';
@@ -37,6 +38,7 @@ class GameplayScreen extends StatefulWidget {
     this.presentationPaused = false,
     this.boardKey,
     this.cameraMode,
+    this.flatBoard,
   });
 
   final UiBoardSnapshot snapshot;
@@ -49,6 +51,9 @@ class GameplayScreen extends StatefulWidget {
   final bool presentationPaused;
   final GlobalKey? boardKey;
   final ValueNotifier<bool>? cameraMode;
+
+  /// Top-down 2D map instead of the 3D scene.
+  final ValueNotifier<bool>? flatBoard;
 
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
@@ -68,12 +73,14 @@ class _GameplayScreenState extends State<GameplayScreen>
   UiDirection? _gestureFacing;
   final ValueNotifier<bool> _localCameraMode = ValueNotifier(false);
   ValueNotifier<bool> get _cameraMode => widget.cameraMode ?? _localCameraMode;
+  final ValueNotifier<bool> _localFlatBoard = ValueNotifier(false);
+  ValueNotifier<bool> get _flatBoard => widget.flatBoard ?? _localFlatBoard;
   final GlobalKey _localBoardKey = GlobalKey();
   GlobalKey get _boardKey => widget.boardKey ?? _localBoardKey;
 
   bool _usesFirstPerson(bool requested) => boardUsesFirstPerson(
     widget.snapshot,
-    requested: requested,
+    requested: requested && !_flatBoard.value,
     presentingOutcome:
         widget.victoryAnimation != null || widget.defeatAnimation != null,
   );
@@ -161,6 +168,16 @@ class _GameplayScreenState extends State<GameplayScreen>
     _cameraMode.value = !_cameraMode.value;
   }
 
+  void _setFlatBoard(bool flat) {
+    _steer(null);
+    setState(() {
+      _adjustingCamera = false;
+      if (flat) _cameraMode.value = false;
+      _flatBoard.value = flat;
+    });
+    _syncGhostClock();
+  }
+
   void _dragCamera(DragUpdateDetails details) {
     setState(() {
       _orbitYaw = (_orbitYaw - details.delta.dx * .55) % 360;
@@ -189,7 +206,12 @@ class _GameplayScreenState extends State<GameplayScreen>
       _ghostIdleController.stop();
     } else {
       _ghostFrameClock.start();
-      if (!_ghostIdleController.isAnimating) _ghostIdleController.repeat();
+      // The 3D scene animates itself, so only the 2D map needs a frame clock.
+      if (MazeBoard3d.usesWebView && !_flatBoard.value) {
+        _ghostIdleController.stop();
+      } else if (!_ghostIdleController.isAnimating) {
+        _ghostIdleController.repeat();
+      }
     }
   }
 
@@ -269,43 +291,40 @@ class _GameplayScreenState extends State<GameplayScreen>
     _ghostIdleController.dispose();
     _bumpController.dispose();
     _localCameraMode.dispose();
+    _localFlatBoard.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final snap = widget.snapshot;
-    final caCode = snap.levelNumber.toString().padLeft(2, '0');
+    final flat = _flatBoard.value;
+    final hunted = snap.ghosts.any((g) => g.mode == UiGhostMode.chase);
     final tr = AppStrings.of(widget.settings.language);
     final boardState = _boardKey.currentState as MazeBoard3dState?;
 
     return Scaffold(
-      backgroundColor: AppColors.floorBase,
+      backgroundColor: AppColors.inkDeep,
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          // Edge-to-edge tiled convenience store floor
-          CustomPaint(
-            painter: TiledFloorShellPainter(
-              gridSize: snap.gridSize,
-              atlas: widget.atlas,
-            ),
-          ),
           SafeArea(
             child: Column(
               children: <Widget>[
-                // Top Glass HUD
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
                   child: ValueListenableBuilder<bool>(
                     valueListenable: _cameraMode,
-                    builder: (context, firstPerson, _) => _GameplayHudCard(
-                      caCode: caCode,
+                    builder: (context, firstPerson, _) => _GameplayHud(
                       snapshot: snap,
                       language: widget.settings.language,
                       onPause: widget.callbacks.onPause,
                       firstPerson: _usesFirstPerson(firstPerson),
-                      onToggleCamera: _toggleCamera,
+                      onToggleCamera: flat ? null : _toggleCamera,
+                      flatBoard: flat,
+                      onToggleFlat: MazeBoard3d.usesWebView
+                          ? () => _setFlatBoard(!flat)
+                          : null,
                     ),
                   ),
                 ),
@@ -337,11 +356,13 @@ class _GameplayScreenState extends State<GameplayScreen>
                             _ghostFrameClock.elapsedMilliseconds;
                         final firstPerson = _usesFirstPerson(_cameraMode.value);
                         final canAdjust =
+                            !flat &&
                             !_cameraMode.value &&
                             !snap.inputLocked &&
                             !widget.presentationPaused;
                         final board = MazeBoard3d(
                           key: _boardKey,
+                          flat: flat,
                           onLoadChanged: () {
                             if (mounted) setState(() {});
                           },
@@ -409,6 +430,30 @@ class _GameplayScreenState extends State<GameplayScreen>
                                   : null,
                               child: board,
                             ),
+                            IgnorePointer(
+                              child: CameraCut(
+                                feed: (firstPerson, flat),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    const CameraScreen(rolling: false),
+                                    // A chasing ghost disturbs the picture.
+                                    if (hunted && !snap.isPaused)
+                                      const Opacity(
+                                        opacity: .10,
+                                        child: CameraStatic(),
+                                      ),
+                                    CustomPaint(
+                                      painter: CameraBrackets(
+                                        color: hunted
+                                            ? AppColors.dangerRed
+                                            : AppColors.paper,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                             if (firstPerson)
                               Positioned(
                                 top: FirstPersonMinimap.inset,
@@ -428,10 +473,9 @@ class _GameplayScreenState extends State<GameplayScreen>
                               ),
                             if (canAdjust)
                               Positioned(
-                                right: 8,
-                                top: 8,
+                                right: 14,
+                                top: 14,
                                 child: GlassSurface(
-                                  fillOpacity: .92,
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -473,12 +517,11 @@ class _GameplayScreenState extends State<GameplayScreen>
                                 bottom: 10,
                                 child: IgnorePointer(
                                   child: GlassSurface(
-                                    fillOpacity: .88,
                                     padding: const EdgeInsets.all(8),
                                     child: Text(
                                       tr.dragBoardCamera,
                                       textAlign: TextAlign.center,
-                                      style: AppTypography.body(12),
+                                      style: AppTypography.body(13),
                                     ),
                                   ),
                                 ),
@@ -495,7 +538,6 @@ class _GameplayScreenState extends State<GameplayScreen>
                   padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
                   child: _OrderStatusBanner(
                     snapshot: snap,
-                    reduceMotion: widget.settings.reduceMotion,
                     language: widget.settings.language,
                   ),
                 ),
@@ -577,13 +619,14 @@ class _GameplayScreenState extends State<GameplayScreen>
               onComplete: () => widget.callbacks.onCompleteLiberation?.call(),
               onSkip: () => widget.callbacks.onSkipLiberation?.call(),
             ),
-          if (MazeBoard3d.usesWebView)
+          if (MazeBoard3d.usesWebView && !flat)
             Positioned.fill(
               child: Board3dLoadingOverlay(
                 status: boardState?.loadFor(snap.runId) ?? Board3dLoad.loading,
                 reduceMotion: widget.settings.reduceMotion,
                 language: widget.settings.language,
                 onRetry: boardState?.retry,
+                onPlayFlat: () => _setFlatBoard(true),
               ),
             ),
         ],
@@ -599,12 +642,14 @@ class Board3dLoadingOverlay extends StatefulWidget {
     required this.reduceMotion,
     required this.language,
     this.onRetry,
+    this.onPlayFlat,
   });
 
   final Board3dLoad status;
   final bool reduceMotion;
   final UiLanguage language;
   final VoidCallback? onRetry;
+  final VoidCallback? onPlayFlat;
 
   @override
   State<Board3dLoadingOverlay> createState() => _Board3dLoadingOverlayState();
@@ -639,23 +684,39 @@ class _Board3dLoadingOverlayState extends State<Board3dLoadingOverlay> {
             : Listener(
                 behavior: HitTestBehavior.opaque,
                 child: ColoredBox(
-                  color: Colors.black,
-                  child: Center(
-                    child: widget.status == Board3dLoad.failed
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(tr.boardLoadFailed),
-                              TextButton(
-                                onPressed: widget.onRetry,
-                                child: Text(tr.retryBoardLoad),
+                  color: AppColors.inkDeep,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const Opacity(opacity: .28, child: CameraStatic()),
+                      Center(
+                        child: widget.status == Board3dLoad.failed
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    tr.boardLoadFailed,
+                                    style: AppTypography.heading(20),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: widget.onRetry,
+                                    child: Text(tr.retryBoardLoad),
+                                  ),
+                                  if (widget.onPlayFlat != null)
+                                    TextButton(
+                                      key: const Key('board_play_flat'),
+                                      onPressed: widget.onPlayFlat,
+                                      child: Text(tr.playFlatBoard),
+                                    ),
+                                ],
+                              )
+                            : CircularProgressIndicator(
+                                color: AppColors.mintSoft,
+                                semanticsLabel: tr.loadingBoard,
                               ),
-                            ],
-                          )
-                        : CircularProgressIndicator(
-                            color: AppColors.mintSoft,
-                            semanticsLabel: tr.loadingBoard,
-                          ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -664,282 +725,146 @@ class _Board3dLoadingOverlayState extends State<Board3dLoadingOverlay> {
   }
 }
 
-class _GameplayHudCard extends StatelessWidget {
-  const _GameplayHudCard({
-    required this.caCode,
+/// One slim line of numbers outside the picture, like a camera read-out.
+class _GameplayHud extends StatelessWidget {
+  const _GameplayHud({
     required this.snapshot,
     required this.language,
     required this.onPause,
     required this.firstPerson,
     required this.onToggleCamera,
+    required this.flatBoard,
+    required this.onToggleFlat,
   });
 
-  final String caCode;
   final UiBoardSnapshot snapshot;
   final UiLanguage language;
   final VoidCallback onPause;
   final bool firstPerson;
   final VoidCallback? onToggleCamera;
+  final bool flatBoard;
+  final VoidCallback? onToggleFlat;
 
   @override
   Widget build(BuildContext context) {
     final tr = AppStrings.of(language);
-    return GlassSurface(
-      borderRadius: 16,
-      fillOpacity: 0.42,
-      padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      tr.hudTitle(snapshot.levelNumber, snapshot.subtitleTag),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.heading(18, color: AppColors.light),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tr.hudStats(
-                        snapshot.gridSize,
-                        snapshot.totalItems,
-                        snapshot.ghosts.length,
-                        snapshot.optimalSteps,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(
-                        11,
-                        color: AppColors.secondaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              _HudCircleButton(
-                key: const Key('hud_btn_pause'),
-                iconName: 'pause',
-                semanticLabel: tr.pauseTitle,
-                onTap: onPause,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: <Widget>[
-              if (snapshot.isTwoPhase) ...<Widget>[
-                TwoPhaseBadge(phase: snapshot.phase, language: language),
-                const SizedBox(width: 6),
-              ] else ...<Widget>[
-                GlassSurface(
-                  borderRadius: 8,
-                  fillOpacity: 0.55,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  child: Text(
-                    tr.hudOrderPrefix(snapshot.levelNumber),
-                    style: AppTypography.heading(10, color: AppColors.light),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: Text(
-                  tr.localizeLevelTitle(
-                    snapshot.levelNumber,
-                    snapshot.levelTitle,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.heading(12, color: AppColors.light),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: <Widget>[
-              FittedBox(
+    final locked = snapshot.inputLocked;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Text(
+              tr.shiftPill(snapshot.levelNumber),
+              style: AppTypography.heading(21, color: AppColors.gold),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
+                alignment: Alignment.centerRight,
+                child: Row(
                   children: <Widget>[
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        _HudMetricPill(
-                          key: const Key('hud_metric_clock'),
-                          iconName: 'timer',
-                          value: formatHudClock(snapshot.elapsedMs),
-                          semanticLabel:
-                              '${tr.rowTime} ${formatHudClock(snapshot.elapsedMs)}',
-                        ),
-                        const SizedBox(width: 5),
-                        _HudMetricPill(
-                          key: const Key('hud_metric_steps'),
-                          iconName: 'steps',
-                          value: '${snapshot.steps}',
-                          semanticLabel:
-                              '${snapshot.steps} ${tr.isEn ? 'steps' : 'bước'}',
-                        ),
-                        const SizedBox(width: 5),
-                        _HudMetricPill(
-                          key: const Key('hud_metric_items'),
-                          iconName: 'basket',
-                          value:
-                              snapshot.isTwoPhase &&
-                                  snapshot.phase == UiShiftPhase.normal
-                              ? '${snapshot.bagSlots.length}/${snapshot.bagCapacity}'
-                              : '${snapshot.collectedCount}/${snapshot.totalItems}',
-                          semanticLabel:
-                              snapshot.isTwoPhase &&
-                                  snapshot.phase == UiShiftPhase.normal
-                              ? tr.bagCapacity(
-                                  snapshot.bagSlots.length,
-                                  snapshot.bagCapacity,
-                                )
-                              : tr.hauntedCargoProgress(
-                                  snapshot.collectedCount,
-                                  snapshot.totalItems,
-                                ),
-                        ),
-                        if (onToggleCamera != null) ...[
-                          const SizedBox(width: 5),
-                          Tooltip(
-                            message:
-                                '${tr.boardCameraMode(firstPerson)}. '
-                                '${tr.boardCameraHint(firstPerson)}',
-                            child: OutlinedButton.icon(
-                              key: const Key('hud_camera_3d_toggle'),
-                              onPressed: snapshot.inputLocked
-                                  ? null
-                                  : onToggleCamera,
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(52, 30),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                shape: const StadiumBorder(),
-                                foregroundColor: firstPerson
-                                    ? AppColors.light
-                                    : AppColors.mintSoft,
-                                backgroundColor: firstPerson
-                                    ? const Color(0xCC1C554F)
-                                    : const Color(0xAA122D36),
-                                side: BorderSide(
-                                  color: AppColors.mintSoft.withValues(
-                                    alpha: firstPerson ? .85 : .5,
-                                  ),
-                                ),
-                                iconSize: 15,
-                              ),
-                              icon: Icon(
-                                firstPerson
-                                    ? Icons.visibility_outlined
-                                    : Icons.videocam_outlined,
-                              ),
-                              label: Text(
-                                firstPerson ? '1P' : '3P',
-                                style: AppTypography.metric(12),
-                              ),
+                    _HudMetric(
+                      key: const Key('hud_metric_clock'),
+                      iconName: 'timer',
+                      value: formatHudClock(snapshot.elapsedMs),
+                      semanticLabel:
+                          '${tr.rowTime} ${formatHudClock(snapshot.elapsedMs)}',
+                    ),
+                    _HudMetric(
+                      key: const Key('hud_metric_steps'),
+                      iconName: 'steps',
+                      value: '${snapshot.steps}',
+                      semanticLabel: tr.stepsLabel(snapshot.steps),
+                    ),
+                    _HudMetric(
+                      key: const Key('hud_metric_items'),
+                      iconName: 'basket',
+                      value:
+                          '${snapshot.collectedCount}/${snapshot.totalItems}',
+                      semanticLabel:
+                          snapshot.isTwoPhase &&
+                              snapshot.phase == UiShiftPhase.normal
+                          ? tr.itemsPill(
+                              snapshot.collectedCount,
+                              snapshot.totalItems,
+                            )
+                          : tr.hauntedCargoProgress(
+                              snapshot.collectedCount,
+                              snapshot.totalItems,
                             ),
-                          ),
-                        ],
-                      ],
                     ),
                     if (onToggleCamera != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          tr.changeBoardView,
-                          style: AppTypography.body(
-                            10,
-                            color: AppColors.mintSoft,
-                          ),
-                        ),
+                      _HudSwitch(
+                        key: const Key('hud_camera_3d_toggle'),
+                        icon: firstPerson
+                            ? Icons.visibility_outlined
+                            : Icons.videocam_outlined,
+                        label: firstPerson ? '1P' : '3P',
+                        tooltip:
+                            '${tr.boardCameraMode(firstPerson)}. '
+                            '${tr.boardCameraHint(firstPerson)}',
+                        onPressed: locked ? null : onToggleCamera,
                       ),
+                    if (onToggleFlat != null)
+                      _HudSwitch(
+                        key: const Key('board_flat_toggle'),
+                        icon: flatBoard
+                            ? Icons.view_in_ar_outlined
+                            : Icons.grid_view_outlined,
+                        label: flatBoard ? '3D' : '2D',
+                        tooltip: flatBoard
+                            ? tr.switchToBoard3d
+                            : tr.switchToFlatBoard,
+                        onPressed: locked ? null : onToggleFlat,
+                      ),
+                    const SizedBox(width: 8),
                   ],
                 ),
               ),
-              if (snapshot.isTwoPhase && snapshot.wishPocket != null)
-                TwoPhaseWishPocketPill(
-                  wish: snapshot.wishPocket!,
-                  ghostAlertOrChase: snapshot.ghosts.any(
-                    (g) =>
-                        g.mode == UiGhostMode.alert ||
-                        g.mode == UiGhostMode.chase,
-                  ),
-                  language: language,
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HudCircleButton extends StatelessWidget {
-  const _HudCircleButton({
-    super.key,
-    required this.iconName,
-    required this.semanticLabel,
-    required this.onTap,
-  });
-
-  final String iconName;
-  final String semanticLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: AppTheme.minTouchTarget,
-            height: AppTheme.minTouchTarget,
-            alignment: Alignment.center,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.glassFill.withValues(alpha: 0.65),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.glassRim, width: 1.4),
-              ),
-              alignment: Alignment.center,
-              child: McIcon(iconName, size: 20, color: AppColors.light),
             ),
-          ),
+            Semantics(
+              button: true,
+              label: tr.pauseTitle,
+              child: Material(
+                color: AppColors.teal,
+                child: InkWell(
+                  key: const Key('hud_btn_pause'),
+                  onTap: onPause,
+                  child: const SizedBox.square(
+                    dimension: AppTheme.minTouchTarget,
+                    child: Center(
+                      child: McIcon('pause', size: 18, color: AppColors.paper),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            if (snapshot.isTwoPhase)
+              Flexible(
+                child: TwoPhaseBadge(phase: snapshot.phase, language: language),
+              ),
+            if (onToggleCamera != null)
+              Text(
+                tr.changeBoardView,
+                style: AppTypography.body(11, color: AppColors.mint),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _HudMetricPill extends StatelessWidget {
-  const _HudMetricPill({
+class _HudMetric extends StatelessWidget {
+  const _HudMetric({
     super.key,
     required this.iconName,
     required this.value,
@@ -951,420 +876,312 @@ class _HudMetricPill extends StatelessWidget {
   final String semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      child: GlassSurface(
-        borderRadius: 10,
-        fillOpacity: 0.6,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            McIcon(iconName, size: 17, color: AppColors.goldLight),
-            const SizedBox(width: 6),
-            Text(
-              value,
-              style: AppTypography.metric(14, color: AppColors.light),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => Semantics(
+    label: semanticLabel,
+    excludeSemantics: true,
+    child: Padding(
+      padding: const EdgeInsets.only(right: 11),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          McIcon(iconName, size: 16, color: AppColors.gold),
+          const SizedBox(width: 5),
+          Text(value, style: AppTypography.metric(16, color: AppColors.paper)),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _OrderStatusBanner extends StatelessWidget {
-  const _OrderStatusBanner({
-    required this.snapshot,
-    required this.reduceMotion,
-    required this.language,
+class _HudSwitch extends StatelessWidget {
+  const _HudSwitch({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.onPressed,
   });
 
+  final IconData icon;
+  final String label, tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Material(
+        color: AppColors.tealDark,
+        shape: const RoundedRectangleBorder(
+          side: BorderSide(color: AppColors.line, width: 1.5),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            height: 40,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: 16, color: AppColors.mint),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: AppTypography.metric(13, color: AppColors.paper),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The order, the ghost's wish and short notices, below the picture.
+class _OrderStatusBanner extends StatelessWidget {
+  const _OrderStatusBanner({required this.snapshot, required this.language});
+
   final UiBoardSnapshot snapshot;
-  final bool reduceMotion;
   final UiLanguage language;
 
   @override
   Widget build(BuildContext context) {
     final tr = AppStrings.of(language);
     final missing = snapshot.earlyExitMissingNames;
-    final hasEarlyExit = missing.isNotEmpty;
-    final noticeText = snapshot.isTwoPhase
+    final notice = snapshot.isTwoPhase
         ? tr.localizeNotice(snapshot.notice)
         : null;
-
-    if (snapshot.isTwoPhase) {
-      final orderHeader = snapshot.phase == UiShiftPhase.normal
-          ? tr.livingOrderTitle.toUpperCase()
-          : tr.hauntedOrderTitle.toUpperCase();
-      return IgnorePointer(
-        // Strictly non-blocking so the banner never intercepts taps/swipes (GDD §7)
-        child: GlassSurface(
-          key: const Key('order_status_banner'),
-          borderRadius: 14,
-          fillOpacity: 0.78,
-          rimColor: (hasEarlyExit || noticeText != null)
-              ? AppColors.gold
-              : AppColors.mint.withValues(alpha: 0.65),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text(
-                    '$orderHeader:',
-                    style: AppTypography.heading(11, color: AppColors.mint),
-                  ),
-                  for (final item in snapshot.items)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: item.collected
-                            ? const Color(0x441A4D3E)
-                            : const Color(0x66122936),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: item.collected
-                              ? AppColors.mint
-                              : AppColors.gold.withValues(alpha: 0.75),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          McAssetImage(
-                            UiAssets.itemIcon(item.assetKey),
-                            width: 16,
-                            height: 16,
-                            fallback: Icon(
-                              item.collected
-                                  ? Icons.check_circle
-                                  : Icons.shopping_basket_outlined,
-                              size: 14,
-                              color: item.collected
-                                  ? AppColors.mint
-                                  : AppColors.goldLight,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            tr.skuName(item.assetKey),
-                            style:
-                                AppTypography.heading(
-                                  11,
-                                  color: item.collected
-                                      ? AppColors.mutedText
-                                      : AppColors.goldLight,
-                                ).copyWith(
-                                  decoration: item.collected
-                                      ? TextDecoration.lineThrough
-                                      : TextDecoration.none,
-                                ),
-                          ),
-                          if (item.collected) ...<Widget>[
-                            const SizedBox(width: 3),
-                            const Icon(
-                              Icons.check,
-                              size: 12,
-                              color: AppColors.mint,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  if (snapshot.isSlowed)
-                    Container(
-                      key: const Key('slow_status_badge'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.puddleFill,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        tr.badgeSlowed,
-                        style: AppTypography.heading(
-                          10,
-                          color: AppColors.light,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              if (snapshot.wishPocket != null &&
-                  snapshot.ghostId != null) ...<Widget>[
-                const SizedBox(height: 6),
-                _GhostWishHintRow(
-                  ghostId: snapshot.ghostId!,
-                  wish: snapshot.wishPocket!,
-                  language: language,
-                ),
-              ],
-              if (noticeText != null || hasEarlyExit) ...<Widget>[
-                const SizedBox(height: 4),
-                Text(
-                  noticeText ??
-                      tr.hauntedCheckoutMissing(
-                        snapshot.earlyExitMissingSkus.length,
-                        tr.localizeSkuList(snapshot.earlyExitMissingSkus),
-                      ),
-                  key: Key(
-                    hasEarlyExit
-                        ? 'early_exit_banner_text'
-                        : 'two_phase_notice_text',
-                  ),
-                  style: AppTypography.body(12, color: AppColors.goldLight),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
+    final message =
+        notice ??
+        (missing.isEmpty
+            ? null
+            : snapshot.isTwoPhase
+            ? tr.hauntedCheckoutMissing(
+                snapshot.earlyExitMissingSkus.length,
+                tr.localizeSkuList(snapshot.earlyExitMissingSkus),
+              )
+            : tr.earlyExitMissing(missing));
 
     return IgnorePointer(
       // Strictly non-blocking so the banner never intercepts taps/swipes (GDD §7)
-      child: GlassSurface(
+      child: Column(
         key: const Key('order_status_banner'),
-        borderRadius: 14,
-        fillOpacity: 0.72,
-        rimColor: (hasEarlyExit || noticeText != null)
-            ? AppColors.gold
-            : AppColors.glassRim,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: <Widget>[
-            if (hasEarlyExit)
-              Expanded(
-                child: Text(
-                  snapshot.isTwoPhase
-                      ? tr.hauntedCheckoutMissing(
-                          snapshot.earlyExitMissingSkus.length,
-                          tr.localizeSkuList(snapshot.earlyExitMissingSkus),
-                        )
-                      : tr.earlyExitMissing(missing),
-                  key: const Key('early_exit_banner_text'),
-                  style: AppTypography.heading(12, color: AppColors.goldLight),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final item in snapshot.items)
+                _OrderChip(
+                  assetKey: item.assetKey,
+                  label: snapshot.isTwoPhase
+                      ? tr.skuName(item.assetKey)
+                      : tr.localizeItemName(item.name),
+                  collected: item.collected,
                 ),
-              )
-            else if (noticeText != null)
-              Expanded(
-                child: Text(
-                  noticeText,
-                  key: const Key('two_phase_notice_text'),
-                  style: AppTypography.heading(12, color: AppColors.goldLight),
-                ),
-              )
-            else ...<Widget>[
-              Expanded(
-                child: RichText(
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  text: TextSpan(
-                    style: AppTypography.body(12, color: AppColors.light),
-                    children: <InlineSpan>[
-                      for (
-                        var i = 0;
-                        i < snapshot.items.length;
-                        i++
-                      ) ...<InlineSpan>[
-                        TextSpan(
-                          text: snapshot.isTwoPhase
-                              ? tr.skuName(snapshot.items[i].assetKey)
-                              : tr.localizeItemName(snapshot.items[i].name),
-                          style:
-                              AppTypography.heading(
-                                12,
-                                color: snapshot.items[i].collected
-                                    ? AppColors.mutedText
-                                    : AppColors.goldLight,
-                              ).copyWith(
-                                decoration: snapshot.items[i].collected
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                              ),
-                        ),
-                        if (i < snapshot.items.length - 1)
-                          const TextSpan(
-                            text: ' · ',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.mutedText,
-                            ),
-                          ),
-                      ],
-                      const TextSpan(
-                        text: '  |  ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF779999),
-                        ),
-                      ),
-                      TextSpan(
-                        text: tr.destinationLabel(snapshot.destination),
-                        style: AppTypography.body(12, color: AppColors.light),
-                      ),
-                    ],
+              if (snapshot.isSlowed)
+                Container(
+                  key: const Key('slow_status_badge'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  color: AppColors.puddleFill,
+                  child: Text(
+                    tr.badgeSlowed,
+                    style: AppTypography.heading(13, color: AppColors.paper),
                   ),
                 ),
-              ),
             ],
-            if (snapshot.isSlowed) ...<Widget>[
-              const SizedBox(width: 8),
-              Container(
-                key: const Key('slow_status_badge'),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.puddleFill,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  tr.badgeSlowed,
-                  style: AppTypography.heading(10, color: AppColors.light),
-                ),
+          ),
+          if (snapshot.wishPocket != null &&
+              snapshot.ghostId != null) ...<Widget>[
+            const SizedBox(height: 8),
+            _GhostWishHintRow(
+              ghostId: snapshot.ghostId!,
+              wish: snapshot.wishPocket!,
+              ghostNear: snapshot.ghosts.any(
+                (g) =>
+                    g.mode == UiGhostMode.alert || g.mode == UiGhostMode.chase,
               ),
-            ],
+              language: language,
+            ),
           ],
-        ),
+          if (message != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              message,
+              key: Key(
+                missing.isNotEmpty
+                    ? 'early_exit_banner_text'
+                    : 'two_phase_notice_text',
+              ),
+              style: AppTypography.body(14, color: AppColors.gold),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-/// Displays `[Ghost Portrait] Ghost Name : [Wish Sprite] Wish Item Name`
-/// in Haunted Shift so the player immediately knows which item liberates the ghost.
+class _OrderChip extends StatelessWidget {
+  const _OrderChip({
+    required this.assetKey,
+    required this.label,
+    required this.collected,
+  });
+
+  final String assetKey, label;
+  final bool collected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(9, 6, 12, 6),
+    decoration: BoxDecoration(
+      color: AppColors.tealDark,
+      border: Border(
+        left: BorderSide(
+          color: collected ? AppColors.mint : AppColors.gold,
+          width: 4,
+        ),
+      ),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Opacity(
+          opacity: collected ? .5 : 1,
+          child: McAssetImage(
+            UiAssets.itemIcon(assetKey),
+            width: 20,
+            height: 20,
+            fallback: const Icon(
+              Icons.shopping_basket_outlined,
+              size: 18,
+              color: AppColors.gold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: AppTypography.heading(
+            14,
+            color: collected ? AppColors.mutedText : AppColors.paper,
+          ).copyWith(decoration: collected ? TextDecoration.lineThrough : null),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Who is haunting the shift and which item sets them free.
 class _GhostWishHintRow extends StatelessWidget {
   const _GhostWishHintRow({
     required this.ghostId,
     required this.wish,
+    required this.ghostNear,
     required this.language,
   });
 
   final String ghostId;
   final UiWishPocketState wish;
+  final bool ghostNear;
   final UiLanguage language;
+
+  static const _cell = 96.0;
 
   @override
   Widget build(BuildContext context) {
     final tr = AppStrings.of(language);
-    final liberated = wish.liberated;
-    final carried = wish.carried;
-    final rimColor = liberated
+    final line = wish.liberated
+        ? tr.wishPocketLiberated
+        : !wish.carried
+        ? tr.wishLookingFor(tr.wishName(wish.wishId))
+        : ghostNear
+        ? tr.wishHandOverHint
+        : tr.wishPocketHeld(tr.wishName(wish.wishId));
+    final color = wish.liberated
         ? AppColors.mint
-        : carried
-        ? const Color(0xFFFFD873)
-        : const Color(0xFFC59CFF);
+        : wish.carried
+        ? AppColors.gold
+        : AppColors.paper;
 
-    return Wrap(
+    return Row(
       key: const Key('ghost_wish_hint_row'),
-      spacing: 6,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        // Ghost front-facing portrait cropped from cell (0,0) of the 4x3 ghost sheet
         Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            color: const Color(0x66221636),
-            shape: BoxShape.circle,
-            border: Border.all(color: rimColor, width: 1.2),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: ClipRect(
-            child: Align(
-              alignment: Alignment.topLeft,
-              widthFactor: 0.25,
-              heightFactor: 1 / 3,
-              child: FractionallySizedBox(
-                widthFactor: 4.0,
-                heightFactor: 3.0,
-                child: Image.asset(
-                  UiAssets.twoPhaseGhostSheet(ghostId),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.visibility_rounded,
-                    size: 14,
-                    color: Color(0xFFC59CFF),
-                  ),
-                ),
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(color: Color(0xFF3A2A4D)),
+          clipBehavior: Clip.hardEdge,
+          // Face of the front-facing pose, cell (0,0) of the 4x3 ghost sheet.
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: 0,
+            minHeight: 0,
+            maxWidth: double.infinity,
+            maxHeight: double.infinity,
+            child: Transform.translate(
+              offset: const Offset(-_cell * .5 + 21, -_cell * .28 + 21),
+              child: Image.asset(
+                UiAssets.twoPhaseGhostSheet(ghostId),
+                width: _cell * 4,
+                height: _cell * 3,
+                fit: BoxFit.fill,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           ),
         ),
-        Text(
-          '${tr.ghostName(ghostId).toUpperCase()}:',
-          style: AppTypography.heading(11, color: const Color(0xFFD5B8FF)),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: liberated
-                ? const Color(0x441A4D3E)
-                : carried
-                ? const Color(0x664D340E)
-                : const Color(0x55221636),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: rimColor.withValues(alpha: 0.85),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Image.asset(
-                UiAssets.wishSprite(wish.wishId),
-                width: 17,
-                height: 17,
-                errorBuilder: (_, __, ___) => const Icon(
-                  Icons.auto_awesome,
-                  size: 14,
-                  color: Color(0xFFFFD873),
-                ),
-              ),
-              const SizedBox(width: 4),
               Text(
-                tr.wishName(wish.wishId),
-                style:
-                    AppTypography.heading(
-                      11,
-                      color: liberated
-                          ? AppColors.mutedText
-                          : carried
-                          ? const Color(0xFFFFE59A)
-                          : AppColors.light,
-                    ).copyWith(
-                      decoration: liberated
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+                tr.ghostName(ghostId),
+                style: AppTypography.heading(14, color: AppColors.ghostPurple),
               ),
-              if (liberated) ...<Widget>[
-                const SizedBox(width: 3),
-                const Icon(Icons.check, size: 12, color: AppColors.mint),
-              ] else if (carried) ...<Widget>[
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.auto_awesome,
-                  size: 12,
-                  color: Color(0xFFFFD873),
-                ),
-              ],
+              Text(line, style: AppTypography.body(14, color: color)),
             ],
           ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          key: const Key('two_phase_wish_pocket'),
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.tealDark,
+            border: Border.all(
+              color: wish.carried || wish.liberated ? color : AppColors.line,
+              width: 1.5,
+            ),
+          ),
+          child: wish.liberated
+              ? const McIcon('check', size: 20, color: AppColors.mint)
+              : Opacity(
+                  opacity: wish.carried ? 1 : .45,
+                  child: Image.asset(
+                    UiAssets.wishSprite(wish.wishId),
+                    width: 30,
+                    height: 30,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.auto_awesome,
+                      size: 18,
+                      color: AppColors.gold,
+                    ),
+                  ),
+                ),
         ),
       ],
     );

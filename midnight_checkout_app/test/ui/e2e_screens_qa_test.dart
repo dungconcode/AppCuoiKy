@@ -90,7 +90,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.en),
+        theme: AppTheme.build(),
         home: LevelSelectScreen(
           levels: levels,
           isRecordsView: false,
@@ -110,7 +110,7 @@ void main() {
     // Switch live to Vietnamese -> locked notice must re-localize immediately!
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.vi),
+        theme: AppTheme.build(),
         home: LevelSelectScreen(
           levels: levels,
           isRecordsView: false,
@@ -170,7 +170,7 @@ void main() {
       var started = false;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(language: UiLanguage.en),
+          theme: AppTheme.build(),
           home: OrderBriefScreen(
             level: level,
             onStartShift: () => started = true,
@@ -193,7 +193,7 @@ void main() {
   );
 
   testWidgets(
-    'Normal Shift disables Sprint & Flashlight; PauseOverlay shows bag slots 1/2',
+    'Normal Shift disables Sprint & Flashlight; PauseOverlay ignores a wrong item',
     (tester) async {
       var sprintTapped = false;
       const snap = UiBoardSnapshot(
@@ -265,7 +265,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(language: UiLanguage.en),
+          theme: AppTheme.build(),
           home: GameplayScreen(
             snapshot: snap,
             settings: const UiSettingsData(
@@ -287,10 +287,10 @@ void main() {
         reason: 'Sprint must be disabled during Normal Shift',
       );
 
-      // PauseOverlay should report 1/2 items (reflecting decoy occupying bag slot)
+      // PauseOverlay should report 0/2 items: the milk in the bag is not on the order
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(language: UiLanguage.en),
+          theme: AppTheme.build(),
           home: Scaffold(
             body: PauseOverlay(
               snapshot: snap,
@@ -303,7 +303,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('1/2 items'), findsOneWidget);
+      expect(find.text('0/2 items'), findsOneWidget);
     },
   );
 

@@ -45,7 +45,7 @@ class StoreGamePort implements GamePort {
   String? error;
   Future<void> tail = Future.value();
   Timer? timer;
-  bool ready = false, tickPending = false;
+  bool ready = false, tickPending = false, _boundaryQueued = false;
   GameCommand? failedCommand;
   UiOverlayKind failedOverlay = UiOverlayKind.none;
   bool failedWhileRunning = false;
@@ -446,12 +446,8 @@ class StoreGamePort implements GamePort {
               levelTitle: s.levelTitle,
               steps: s.steps,
               elapsedMs: s.elapsedMs,
-              collectedItems: s.isTwoPhase && s.phase == UiShiftPhase.normal
-                  ? s.bagSlots.length
-                  : s.collectedCount,
-              totalItems: s.isTwoPhase && s.phase == UiShiftPhase.normal
-                  ? s.bagCapacity
-                  : s.totalItems,
+              collectedItems: s.collectedCount,
+              totalItems: s.totalItems,
               playerPos: s.playerPos,
             ),
     );
@@ -464,9 +460,14 @@ class StoreGamePort implements GamePort {
     }
     if (twoPhaseGame?.runId == runId) {
       twoPhaseGame!.updatePlayerPosition(position);
-      if (twoPhaseGame!.won != null ||
-          twoPhaseGame!.phase == UiShiftPhase.liberationPresentation) {
-        tail = tail.then((_) => _apply(null));
+      if (!_boundaryQueued &&
+          (twoPhaseGame!.won != null ||
+              twoPhaseGame!.phase == UiShiftPhase.liberationPresentation)) {
+        // This runs once per frame, so queue the phase change only once.
+        _boundaryQueued = true;
+        tail = tail
+            .then((_) => _apply(null))
+            .whenComplete(() => _boundaryQueued = false);
       }
       return;
     }
@@ -527,19 +528,18 @@ class StoreGamePort implements GamePort {
         event = _handle(cmd) ?? event;
       }
 
-      await db.insert(
-        'store',
-        {'id': 1, 'payload': jsonEncode(_pack())},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      // Show the result first. Waiting for storage here made every step hitch.
+      final payload = jsonEncode(_pack());
       _publish();
       if (event != null) {
         events.add(event);
         if (prefs.vibrationEnabled) unawaited(HapticFeedback.selectionClick());
-        if (prefs.soundEnabled) {
-          unawaited(SystemSound.play(SystemSoundType.click));
-        }
       }
+      await db.insert(
+        'store',
+        {'id': 1, 'payload': payload},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     } catch (e) {
       _restore(jsonDecode(backup));
       route = oldRoute;

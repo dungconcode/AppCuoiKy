@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/ui_models.dart';
-
 /// Visual tokens derived directly from `Assets/00_art_style_guide/` and
 /// the approved 1080x1920 screen mockups in `Assets/01_screen_mockups/`.
 class AppColors {
@@ -26,6 +24,7 @@ class AppColors {
   static const Color goldLight = Color(0xFFFFE1A1);
   static const Color goldBright = Color(0xFFF9D88D);
   static const Color goldTitle = Color(0xFFFFE3A4);
+  static const Color line = Color(0xFF4C7F88);
   static const Color teal = Color(0xFF28515C);
   static const Color tealDark = Color(0xFF153038);
   static const Color ghostPurple = Color(0xFFDCA1EF);
@@ -80,54 +79,41 @@ class AppColors {
 class AppTypography {
   const AppTypography._();
 
-  static UiLanguage activeLanguage = UiLanguage.en;
-
-  static String fontFor(UiLanguage language) =>
-      language == UiLanguage.vi ? 'GrenzeGotisch' : 'Creepster';
-
-  static String get primaryFontFamily => fontFor(activeLanguage);
-  static const List<String> fallbackFontFamilies = <String>['GrenzeGotisch'];
+  /// One face for the whole camera interface. Only the bold cut is bundled, so
+  /// size and colour carry the hierarchy.
+  static const String fontFamily = 'ChakraPetch';
 
   static const List<FontFeature> tabularFigures = <FontFeature>[
     FontFeature.tabularFigures(),
   ];
 
-  static TextStyle heading(double size, {Color color = AppColors.light}) {
-    if (size < 24) return body(size, color: color, weight: FontWeight.w600);
-    final isVi = activeLanguage == UiLanguage.vi;
-    return TextStyle(
-      fontFamily: primaryFontFamily,
-      fontFamilyFallback: fallbackFontFamilies,
-      fontSize: isVi ? size * 1.04 : size,
-      fontWeight: isVi ? FontWeight.w700 : FontWeight.w400,
-      color: color,
-      height: 1.15,
-      letterSpacing: isVi ? 0.3 : 0.6,
-    );
-  }
+  static TextStyle heading(double size, {Color color = AppColors.light}) =>
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        color: color,
+        height: 1.2,
+      );
 
-  static TextStyle body(
-    double size, {
-    Color color = AppColors.secondaryText,
-    FontWeight weight = FontWeight.w400,
-  }) {
-    return TextStyle(
-      fontSize: size,
-      fontWeight: weight,
-      color: color,
-      height: 1.3,
-    );
-  }
+  static TextStyle body(double size, {Color color = AppColors.secondaryText}) =>
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        color: color,
+        height: 1.38,
+      );
 
-  static TextStyle metric(double size, {Color color = AppColors.light}) {
-    return TextStyle(
-      fontSize: size,
-      fontWeight: FontWeight.w600,
-      color: color,
-      height: 1.1,
-      fontFeatures: tabularFigures,
-    );
-  }
+  static TextStyle metric(double size, {Color color = AppColors.light}) =>
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        color: color,
+        height: 1.1,
+        fontFeatures: tabularFigures,
+      );
 }
 
 class AppTheme {
@@ -139,9 +125,10 @@ class AppTheme {
   /// Swipe distance threshold in logical pixels (dp) per GDD §6.
   static const double swipeThresholdDp = 24.0;
 
-  static ThemeData build({UiLanguage language = UiLanguage.en}) {
+  static ThemeData build() {
     final base = ThemeData(
       brightness: Brightness.dark,
+      fontFamily: AppTypography.fontFamily,
       useMaterial3: true,
     );
     return base.copyWith(
@@ -159,6 +146,17 @@ class AppTheme {
       textTheme: base.textTheme.apply(
         bodyColor: AppColors.paper,
         displayColor: AppColors.light,
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.mint,
+          shape: const RoundedRectangleBorder(),
+          textStyle: AppTypography.heading(15),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: const BoxDecoration(color: AppColors.paper),
+        textStyle: AppTypography.body(13, color: AppColors.inkDeep),
       ),
     );
   }

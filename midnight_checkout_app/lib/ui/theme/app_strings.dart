@@ -18,12 +18,15 @@ class AppStrings {
       : 'Kéo ngang để xoay, kéo lên hoặc xuống để nâng hạ góc.';
 
   String get changeBoardView =>
-      isEn ? 'Click to change view' : 'Bấm để đổi góc nhìn';
+      isEn ? 'Tap to change view' : 'Bấm để đổi góc nhìn';
 
   String get loadingBoard => isEn ? 'Loading 3D map' : 'Đang tải bản đồ 3D';
   String get boardLoadFailed =>
       isEn ? 'Could not load the 3D map.' : 'Không tải được bản đồ 3D.';
   String get retryBoardLoad => isEn ? 'Reload 3D' : 'Tải lại 3D';
+  String get playFlatBoard => isEn ? 'Play on the 2D map' : 'Chơi bản đồ 2D';
+  String get switchToFlatBoard => isEn ? '2D map' : 'Bản đồ 2D';
+  String get switchToBoard3d => isEn ? '3D map' : 'Bản đồ 3D';
 
   String boardCameraMode(bool firstPerson) => isEn
       ? (firstPerson ? '3D · First person' : '3D · Third person')
@@ -113,8 +116,8 @@ class AppStrings {
   String get menuTagline =>
       isEn ? 'Survive the night shift' : 'Hãy sống sót qua ca đêm';
   String savedSessionBanner(int level, int collected, int total) => isEn
-      ? 'Saved shift · Shift $level · $collected/$total items'
-      : 'Phiên đã lưu · Ca $level · $collected/$total món';
+      ? 'Shift $level, $collected/$total items collected'
+      : 'Ca $level, đã lấy $collected/$total món';
   String get btnContinue => isEn ? 'Continue' : 'Chơi tiếp';
   String get btnNewGame => isEn ? 'New Game' : 'Chơi mới';
   String get btnSelectShift => isEn ? 'Select Shift' : 'Chọn ca';
@@ -123,7 +126,8 @@ class AppStrings {
 
   // --- Shift / Level Catalog ---
   String get storeProgressTag => isEn ? 'STORE PROGRESS' : 'TIẾN ĐỘ CỬA HÀNG';
-  String get selectShiftTitle => isEn ? 'Select Shift' : 'Chọn ca trực';
+  String get selectShiftTitle =>
+      isEn ? 'Pick a camera to start' : 'Chọn camera để vào ca';
   String get personalRecordsTitle =>
       isEn ? 'Personal Records' : 'Kỷ lục cá nhân';
   String shiftStatusTag(int num, bool completed, bool unlocked) {
@@ -144,6 +148,9 @@ class AppStrings {
     return 'CA $code / $state';
   }
 
+  String get noSignal => isEn ? 'No signal yet' : 'Chưa có tín hiệu';
+  String wishLookingFor(String item) =>
+      isEn ? 'Looking for: $item' : 'Đang tìm: $item';
   String unlockRequirement(int prevLevel) => isEn
       ? 'Complete Shift $prevLevel to unlock'
       : 'Hoàn thành ca $prevLevel để mở';
@@ -163,17 +170,17 @@ class AppStrings {
 
   String deliverDeadlineLine(String destination, int seconds) => isEn
       ? 'Deliver to $destination · Target ${seconds}s'
-      : 'Giao tại ${destination.toLowerCase()} · Hẹn $seconds giây';
+      : 'Giao tại ${localizeDestination(destination).toLowerCase()} · Hẹn $seconds giây';
   String get btnStartShift => isEn ? 'Start Shift' : 'Bắt đầu ca';
   String get btnBack => isEn ? 'Back' : 'Quay lại';
 
   // --- Gameplay HUD & Controls ---
   String hudTitle(int level, String subtitleTag) => isEn
       ? 'Shift $level · ${localizeSubtitleTag(level, subtitleTag)}'
-      : 'Màn $level · $subtitleTag';
+      : 'Ca $level · ${localizeSubtitleTag(level, subtitleTag)}';
   String hudStats(int gridSize, int items, int ghosts, int optimalSteps) => isEn
-      ? '$gridSize×$gridSize · $items items, $ghosts ghosts · Par $optimalSteps steps'
-      : '$gridSize×$gridSize · $items món, $ghosts ma · Tối ưu $optimalSteps bước';
+      ? '$gridSize×$gridSize · $items items, $ghosts ghosts · Target $optimalSteps steps'
+      : '$gridSize×$gridSize · $items món, $ghosts ma · Mục tiêu $optimalSteps bước';
   String hudOrderPrefix(int num) {
     final code = num.toString().padLeft(2, '0');
     return isEn ? 'SHIFT $code / ORDER:' : 'CA $code / PHIẾU ĐƠN:';
@@ -188,15 +195,15 @@ class AppStrings {
 
   String destinationLabel(String destination) => isEn
       ? 'Deliver: ${localizeDestination(destination)}'
-      : 'Điểm giao: $destination';
+      : 'Điểm giao: ${localizeDestination(destination)}';
   String get badgeSlowed => isEn ? 'Slowed' : 'Chậm';
-  String get btnFlashlight => isEn ? 'LIGHT' : 'ĐÈN PIN';
-  String get btnAimLight => isEn ? 'AIM' : 'XOAY ĐÈN';
-  String get btnSprint => isEn ? 'SPRINT' : 'TĂNG TỐC';
-  String get btnWait => isEn ? 'WAIT' : 'CHỜ';
+  String get btnFlashlight => isEn ? 'Light' : 'Đèn pin';
+  String get btnAimLight => isEn ? 'Aim' : 'Xoay đèn';
+  String get btnSprint => isEn ? 'Sprint' : 'Tăng tốc';
+  String get btnWait => isEn ? 'Wait' : 'Chờ';
 
   // --- Pause & Modals ---
-  String get pauseTitle => isEn ? 'PAUSED' : 'TẠM DỪNG';
+  String get pauseTitle => isEn ? 'Paused' : 'Tạm dừng';
   String shiftPill(int num) => isEn ? 'Shift $num' : 'Ca $num';
   String itemsPill(int got, int total) =>
       isEn ? '$got/$total items' : '$got/$total món';
@@ -246,9 +253,11 @@ class AppStrings {
       : 'Camera thấy một người rời khỏi cửa hàng.\nTrên áo người đó là thẻ tên của Linh.';
   String shiftTitleLine(int level, String title) => isEn
       ? 'Shift $level · ${localizeLevelTitle(level, title)}'
-      : 'Ca $level · $title';
-  String get btnRetryShift => isEn ? 'Retry Shift' : 'Thử lại ca';
-  String get btnBackToLevels => isEn ? 'Shift Select' : 'Về chọn ca';
+      : 'Ca $level · ${localizeLevelTitle(level, title)}';
+  String get btnRetryShift =>
+      isEn ? 'Replay from the start' : 'Xem lại từ đầu ca';
+  String get btnBackToLevels =>
+      isEn ? 'Pick another camera' : 'Chọn camera khác';
 
   // --- Level Complete ---
   String get winTitle => isEn ? 'Order Delivered' : 'Đã giao đủ đơn';
@@ -257,7 +266,7 @@ class AppStrings {
   String unlockedShiftTag(int nextLevel) =>
       isEn ? ' · Shift $nextLevel Unlocked' : ' · Đã mở ca $nextLevel';
   String get newPersonalRecord =>
-      isEn ? 'NEW PERSONAL RECORD' : 'KỶ LỤC CÁ NHÂN MỚI';
+      isEn ? 'New personal record' : 'Kỷ lục cá nhân mới';
   String get rowTime => isEn ? 'Time' : 'Thời gian';
   String get rowSteps => isEn ? 'Steps' : 'Số bước';
   String get rowItemsDelivered => isEn ? 'Items Delivered' : 'Món đã giao';
@@ -267,26 +276,24 @@ class AppStrings {
   String get btnNextShift => isEn ? 'Next Shift' : 'Ca tiếp theo';
 
   // --- Promotion (Shift 6) ---
-  String get promoTopTag => isEn
-      ? 'FINAL SHIFT · ALL SHIFTS CLEARED'
-      : 'CA CUỐI · HOÀN THÀNH TẤT CẢ CA TRỰC';
+  String get promoTopTag =>
+      isEn ? 'All shifts cleared' : 'Đã hoàn thành tất cả ca trực';
   String get promoTitle =>
-      isEn ? 'CONGRATULATIONS\nNEW MANAGER!' : 'CHÚC MỪNG\nQUẢN LÝ MỚI!';
+      isEn ? 'Congratulations,\nnew manager!' : 'Chúc mừng\nquản lý mới!';
   String get promoSubtitle => isEn
       ? 'Linh received the Midnight Checkout key'
       : 'Linh nhận chìa khóa Midnight Checkout';
   String get promoCertHeader =>
-      isEn ? 'NEW MANAGER CERTIFICATE' : 'CHỨNG NHẬN TÂN QUẢN LÝ';
+      isEn ? 'New manager certificate' : 'Chứng nhận tân quản lý';
   String get promoRowShifts => isEn ? 'Total Shifts' : 'Tổng ca trực';
   String promoShiftsVal(int done, int total) =>
-      isEn ? '$done / $total SHIFTS' : '$done / $total CA TRỰC';
+      isEn ? '$done/$total shifts' : '$done/$total ca trực';
   String get promoRowTime => isEn ? 'Total Time' : 'Tổng thời gian';
   String get promoRowRole => isEn ? 'New Role' : 'Chức vụ mới';
-  String promoRoleVal(String role) =>
-      isEn ? 'NIGHT MANAGER' : role.toUpperCase();
+  String promoRoleVal(String role) => isEn ? 'Night manager' : role;
   String get promoRowFinalOrder => isEn ? 'Final Order' : 'Đơn cuối';
   String promoFinalOrderVal(int got, int total) =>
-      isEn ? '$got / $total ITEMS' : '$got / $total MÓN';
+      isEn ? '$got/$total items' : '$got/$total món';
   String get promoFooterNote => isEn
       ? 'The store handed its keys to Linh.'
       : 'Cửa hàng đã giao chìa khóa cho Linh.';
@@ -301,7 +308,7 @@ class AppStrings {
       isEn ? 'Choose game display language' : 'Chọn ngôn ngữ hiển thị';
   String get settingsSound => isEn ? 'Sound' : 'Âm thanh';
   String get settingsSoundSub =>
-      isEn ? 'Effects and ambient audio' : 'Hiệu ứng và âm nền';
+      isEn ? 'Short sound cues while playing' : 'Âm báo ngắn khi chơi';
   String get settingsVibration => isEn ? 'Vibration' : 'Rung';
   String get settingsVibrationSub =>
       isEn ? 'Wall bumps and ghost encounters' : 'Va tường và bị bắt';
@@ -311,12 +318,22 @@ class AppStrings {
       isEn ? 'Shorten visual transitions' : 'Rút ngắn hiệu ứng hình ảnh';
   String get settingsControls => isEn ? 'Controls' : 'Điều khiển';
   String get settingsControlsSub => isEn
-      ? 'Swipe on maze or use Joystick / D-pad'
-      : 'Vuốt trên lưới hoặc chạm Joystick / D-pad';
+      ? 'Swipe on the maze or use the joystick'
+      : 'Vuốt trên bản đồ hoặc dùng cần điều khiển';
 
   // --- Data-driven Vietnamese -> English lookup tables ---
   String localizeLevelTitle(int levelNumber, String rawTitle) {
-    if (!isEn) return rawTitle;
+    if (!isEn) {
+      return switch (rawTitle) {
+        'The Shadowless Shopper' => 'Vị khách không có bóng',
+        'The Freezer Bell' => 'Chuông tủ đông',
+        'The Recipient Named Linh' => 'Người nhận tên Linh',
+        'Stocktake at 03:00' => 'Kiểm kho lúc 03:00',
+        'The Last Delivery' => 'Chuyến giao cuối cùng',
+        'The Manager’s Key' => 'Chìa khóa quản lý',
+        _ => rawTitle,
+      };
+    }
     switch (levelNumber) {
       case 1:
         return 'The Shadowless Shopper';
@@ -336,6 +353,15 @@ class AppStrings {
   }
 
   String localizeSubtitleTag(int levelNumber, String rawTag) {
+    // The two-phase rules publish the ghost type itself as the tag.
+    switch (rawTag) {
+      case 'normal':
+        return isEn ? 'Normal Ghost' : 'Ma thường';
+      case 'invisible':
+        return isEn ? 'Invisible Ghost' : 'Ma tàng hình';
+      case 'water':
+        return isEn ? 'Water Ghost' : 'Ma nước';
+    }
     if (!isEn) return rawTag;
     switch (levelNumber) {
       case 1:
@@ -350,7 +376,9 @@ class AppStrings {
   }
 
   String localizeDestination(String rawDest) {
-    if (!isEn) return rawDest;
+    if (!isEn) {
+      return rawDest == 'Checkout counter' ? 'Quầy thu ngân' : rawDest;
+    }
     const map = <String, String>{
       'Quầy thu ngân': 'Checkout Counter',
       'Chuông nhận hàng số 2': 'Delivery Bell #2',
@@ -383,9 +411,9 @@ class AppStrings {
   // Two-Phase Shift §5 Exact Bilingual UI Keys
   // =========================================================================
 
-  String get shiftPhaseNormal => isEn ? 'NORMAL SHIFT' : 'CA BÌNH THƯỜNG';
-  String get shiftPhaseGlitch => isEn ? 'SIGNAL LOST' : 'MẤT TÍN HIỆU';
-  String get shiftPhaseHaunted => isEn ? 'HAUNTED SHIFT' : 'CA MA ÁM';
+  String get shiftPhaseNormal => isEn ? 'Normal shift' : 'Ca bình thường';
+  String get shiftPhaseGlitch => isEn ? 'Signal lost' : 'Mất tín hiệu';
+  String get shiftPhaseHaunted => isEn ? 'Haunted shift' : 'Ca ma ám';
   String get livingOrderTitle => isEn ? 'Customer order' : 'Đơn của khách';
   String get normalOrderWarning => isEn
       ? 'Entering checkout submits your bag. Bring exactly what the customer ordered.'
@@ -443,7 +471,7 @@ class AppStrings {
   String get ghostAlertLabel =>
       isEn ? 'The ghost spotted you.' : 'Ma đã phát hiện bạn.';
   String get liberationTitle =>
-      isEn ? 'GHOST LIBERATED' : 'ĐÃ GIẢI THOÁT HỒN MA';
+      isEn ? 'Ghost liberated' : 'Đã giải thoát hồn ma';
   String get liberationSkip => isEn ? 'Skip' : 'Bỏ qua';
   String get shelfBlocked =>
       isEn ? 'Blocked by a shelf.' : 'Bị chặn bởi kệ hàng.';
@@ -455,7 +483,7 @@ class AppStrings {
       ? 'Return these items to their original shelves: $items.'
       : 'Mang món sai về đúng kệ cũ: $items.';
   String get demonLossTitle =>
-      isEn ? 'THE CUSTOMER WAS A DEMON' : 'VỊ KHÁCH LÀ QUỶ';
+      isEn ? 'The customer was a demon' : 'Vị khách là quỷ';
   String get demonLossBody => isEn
       ? 'The customer rejected the bag. Linh never made it out.'
       : 'Vị khách từ chối giỏ hàng. Linh không thoát ra được.';
@@ -463,7 +491,7 @@ class AppStrings {
       isEn ? 'Missing: $items' : 'Còn thiếu: $items';
   String demonLossWrong(String items) =>
       isEn ? 'Wrong items: $items' : 'Sai món: $items';
-  String get ghostLossTitle => isEn ? 'LINH WAS CAUGHT' : 'LINH BỊ GIỮ LẠI';
+  String get ghostLossTitle => isEn ? 'Linh was caught' : 'Linh bị giữ lại';
   String ghostLossNoWish(String ghost, String item) => isEn
       ? 'Linh met $ghost without $item.'
       : 'Linh gặp $ghost khi chưa mang $item.';
@@ -485,7 +513,7 @@ class AppStrings {
   String starBest(int stars) => isEn ? 'Best: $stars/3' : 'Cao nhất: $stars/3';
   String get starNoRating =>
       isEn ? 'No star rating for this ruleset' : 'Chưa có sao theo bộ luật này';
-  String get starThreeTitle => isEn ? 'OUTSTANDING!' : 'HOÀN THÀNH XUẤT SẮC!';
+  String get starThreeTitle => isEn ? 'Outstanding!' : 'Hoàn thành xuất sắc!';
 
   // --- SKU, Wish, Customer & Ghost names ---
   String skuName(String sku) => switch (sku) {

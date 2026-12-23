@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:midnight_checkout/game/contract.dart';
 
+import 'audio/game_audio.dart';
 import 'contract_adapter.dart';
 import 'midnight_shell.dart';
 import 'models/ui_models.dart';
@@ -11,9 +12,12 @@ import 'theme/app_theme.dart';
 /// Package entry widget required by the shared integration contract.
 /// AI A mounts `MidnightApp(port: port)` inside `lib/main.dart`.
 class MidnightApp extends StatelessWidget {
-  const MidnightApp({super.key, required this.port});
+  const MidnightApp({super.key, required this.port, this.audio});
 
   final GamePort port;
+
+  /// Left out in tests, where there is no sound device.
+  final GameAudio? audio;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +25,7 @@ class MidnightApp extends StatelessWidget {
       title: 'Midnight Checkout',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
-      home: _MidnightPortHost(port: port),
+      home: _MidnightPortHost(port: port, audio: audio),
     );
   }
 }
@@ -29,9 +33,10 @@ class MidnightApp extends StatelessWidget {
 /// Single lifecycle integration point (`WidgetsBindingObserver`) forwarding
 /// app foreground/background transitions to [GamePort] idempotently.
 class _MidnightPortHost extends StatefulWidget {
-  const _MidnightPortHost({required this.port});
+  const _MidnightPortHost({required this.port, required this.audio});
 
   final GamePort port;
+  final GameAudio? audio;
 
   @override
   State<_MidnightPortHost> createState() => _MidnightPortHostState();
@@ -48,25 +53,34 @@ class _MidnightPortHostState extends State<_MidnightPortHost>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.port.view.addListener(_updateAudio);
+    _updateAudio();
     _portFeedbackSub = widget.port.feedback.listen((event) {
+      widget.audio?.onFeedback(event.kind);
       if (!_uiFeedback.isClosed) {
         _uiFeedback.add(ContractAdapter.mapFeedback(event));
       }
     });
   }
 
+  void _updateAudio() =>
+      widget.audio?.onState(ContractAdapter.mapView(widget.port.view.value));
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final background = state == AppLifecycleState.inactive ||
+    final background =
+        state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached;
 
     if (background && !_isBackgrounded) {
       _isBackgrounded = true;
+      widget.audio?.setBackground(true);
       _dispatch(const AppBackgroundedCommand());
     } else if (state == AppLifecycleState.resumed && _isBackgrounded) {
       _isBackgrounded = false;
+      widget.audio?.setBackground(false);
       _dispatch(const AppForegroundedCommand());
     }
   }
@@ -124,6 +138,8 @@ class _MidnightPortHostState extends State<_MidnightPortHost>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.port.view.removeListener(_updateAudio);
+    unawaited(widget.audio?.dispose());
     _portFeedbackSub?.cancel();
     _uiFeedback.close();
     super.dispose();

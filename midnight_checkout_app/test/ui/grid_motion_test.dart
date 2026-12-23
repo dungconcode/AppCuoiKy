@@ -32,6 +32,27 @@ void main() {
     }
   });
 
+  test('A step the rules never confirm returns to the last confirmed cell', () {
+    var accept = false;
+    var commits = 0;
+    late final GridMotion player;
+    player = GridMotion(track, const UiGridPos(2, 2), UiDirection.right, (d) {
+      commits++;
+      if (accept) player.reconcile(player.anchor, d);
+    });
+    player.steer(right);
+    for (var i = 0; i < 60; i++) {
+      player.advance(1 / 60);
+    }
+    expect(commits, 1, reason: 'Must not run ahead of the rules');
+    accept = true;
+    for (var i = 0; i < 90; i++) {
+      player.advance(1 / 60);
+    }
+    expect(commits, greaterThan(2), reason: 'Movement must recover');
+    player.dispose();
+  });
+
   test('Release preserves a fractional location and opposite input reverses it',
       () {
     final moves = <UiDirection>[];

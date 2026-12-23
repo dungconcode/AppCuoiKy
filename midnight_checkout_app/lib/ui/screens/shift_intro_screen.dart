@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/camera_fx.dart';
 
 class ShiftIntroScreen extends StatefulWidget {
   const ShiftIntroScreen({
@@ -126,23 +127,22 @@ class _ShiftIntroScreenState extends State<ShiftIntroScreen>
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 10, 4),
-                child: Row(children: [
-                  Expanded(
-                    child: Text(tr.shiftIntroHeader,
-                        style: AppTypography.heading(13,
-                            color: AppColors.mintSoft)),
-                  ),
-                  TextButton(
-                    key: const Key('shift_intro_skip'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.goldLight,
-                      minimumSize: const Size(88, 48),
+                child: Row(
+                  children: [
+                    Expanded(child: CameraTag(name: tr.shiftIntroHeader)),
+                    TextButton(
+                      key: const Key('shift_intro_skip'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.goldLight,
+                        minimumSize: const Size(88, 48),
+                      ),
+                      onPressed: _canAdvance
+                          ? () => _finish(widget.onFinish)
+                          : null,
+                      child: Text(tr.shiftIntroSkip),
                     ),
-                    onPressed:
-                        _canAdvance ? () => _finish(widget.onFinish) : null,
-                    child: Text(tr.shiftIntroSkip),
-                  ),
-                ]),
+                  ],
+                ),
               ),
               Expanded(
                 child: GestureDetector(
@@ -175,42 +175,46 @@ class _ShiftIntroScreenState extends State<ShiftIntroScreen>
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 6, 10, 4),
-                child: Row(children: [
-                  Semantics(
-                    label: tr.shiftIntroProgress(_panel + 1, panels.length),
-                    child: ExcludeSemantics(
-                      child: Row(children: [
-                        for (var i = 0; i < panels.length; i++)
-                          Container(
-                            margin: const EdgeInsets.only(right: 6),
-                            width: 14,
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: i == _panel
-                                  ? AppColors.mint
-                                  : AppColors.mutedText,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                      ]),
-                    ),
-                  ),
-                  const Spacer(),
-                  Flexible(
-                    flex: 4,
-                    child: TextButton(
-                      key: const Key('shift_intro_next'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.mintSoft,
-                        minimumSize: const Size(48, 48),
+                child: Row(
+                  children: [
+                    Semantics(
+                      label: tr.shiftIntroProgress(_panel + 1, panels.length),
+                      child: ExcludeSemantics(
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < panels.length; i++)
+                              Container(
+                                margin: const EdgeInsets.only(right: 6),
+                                width: 18,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: i == _panel
+                                      ? AppColors.mint
+                                      : AppColors.teal,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                      onPressed: _canAdvance ? _advance : null,
-                      child: Text(
-                          _lastPanel ? tr.shiftIntroStart : tr.shiftIntroNext,
-                          textAlign: TextAlign.end),
                     ),
-                  ),
-                ]),
+                    const Spacer(),
+                    Flexible(
+                      flex: 4,
+                      child: TextButton(
+                        key: const Key('shift_intro_next'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.mintSoft,
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: _canAdvance ? _advance : null,
+                        child: Text(
+                          _lastPanel ? tr.shiftIntroStart : tr.shiftIntroNext,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -235,66 +239,77 @@ class _StoryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-        builder: (context, constraints) => Stack(
-              fit: StackFit.expand,
-              children: [
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment(0, -.25),
-                      radius: 1.2,
-                      colors: [Color(0xff274657), Color(0xff0a161e)],
-                    ),
+      builder: (context, constraints) => Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(color: AppColors.tealDark),
+          ),
+          Image.asset(
+            asset,
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+            excludeFromSemantics: true,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+          const CameraScreen(),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * .72,
+                maxWidth: 560,
+              ),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Color(0xf20a1b24),
+                  border: Border(
+                    top: BorderSide(color: AppColors.mint, width: 3),
                   ),
                 ),
-                Image.asset(
-                  asset,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: constraints.maxHeight * .72,
-                      maxWidth: 560,
-                    ),
-                    child: Container(
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                          color: Color(0xf40d1d27),
-                          border: Border(
-                              top: BorderSide(color: Color(0xff41676f)))),
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 15, 20, 18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Semantics(
-                                header: true,
-                                child: Text(title,
-                                    style: AppTypography.heading(25,
-                                        color: AppColors.mintSoft))),
-                            const SizedBox(height: 8),
-                            Text(caption,
-                                style: AppTypography.body(16,
-                                    color: AppColors.light)),
-                            if (dialogue != null) ...[
-                              const SizedBox(height: 10),
-                              Text(dialogue!,
-                                  style: AppTypography.heading(16,
-                                      color: AppColors.goldLight)),
-                            ],
-                          ],
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 15, 20, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: AppTypography.heading(
+                            25,
+                            color: AppColors.paper,
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Text(
+                        caption,
+                        style: AppTypography.body(
+                          16,
+                          color: AppColors.secondaryText,
+                        ),
+                      ),
+                      if (dialogue != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          dialogue!,
+                          style: AppTypography.heading(
+                            16,
+                            color: AppColors.gold,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
-            ));
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -136,7 +136,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.en),
+        theme: AppTheme.build(),
         home: GameplayScreen(
           snapshot: snap,
           settings: const UiSettingsData(
@@ -152,7 +152,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('NORMAL SHIFT'), findsOneWidget);
+    expect(find.text('Normal shift'), findsOneWidget);
     expect(find.text('Bag 1/2'), findsOneWidget);
     expect(find.text('Wrong item'), findsOneWidget);
     expect(find.text('Return wrong item'), findsOneWidget);
@@ -160,7 +160,7 @@ void main() {
     // Switch live to Vietnamese while mounted
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.vi),
+        theme: AppTheme.build(),
         home: GameplayScreen(
           snapshot: snap,
           settings: const UiSettingsData(
@@ -176,7 +176,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('CA BÌNH THƯỜNG'), findsOneWidget);
+    expect(find.text('Ca bình thường'), findsOneWidget);
     expect(find.text('Giỏ 1/2'), findsOneWidget);
     expect(find.text('Sai món'), findsOneWidget);
     expect(find.text('Trả món sai'), findsOneWidget);
@@ -195,7 +195,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.en),
+        theme: AppTheme.build(),
         home: GameplayScreen(
           snapshot: snap,
           settings: const UiSettingsData(
@@ -211,7 +211,13 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('GHOST LIBERATED'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('two_phase_liberation_overlay')),
+        matching: find.text('Ghost liberated'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Skip'), findsOneWidget);
     await tester.tap(find.byKey(const Key('btn_skip_liberation')));
     await tester.pump();
@@ -245,7 +251,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.en),
+        theme: AppTheme.build(),
         home: CaughtScreen(
           result: demonResult,
           onRetry: () {},
@@ -255,7 +261,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('THE CUSTOMER WAS A DEMON'), findsOneWidget);
+    expect(find.text('The customer was a demon'), findsOneWidget);
     expect(find.text('Missing: Bento Box'), findsOneWidget);
     expect(find.text('Wrong items: Milk'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -263,7 +269,7 @@ void main() {
     // Switch to Vietnamese on outcome screen
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.vi),
+        theme: AppTheme.build(),
         home: CaughtScreen(
           result: demonResult,
           onRetry: () {},
@@ -273,7 +279,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('VỊ KHÁCH LÀ QUỶ'), findsOneWidget);
+    expect(find.text('Vị khách là quỷ'), findsOneWidget);
     expect(find.text('Còn thiếu: Hộp cơm'), findsOneWidget);
     expect(find.text('Sai món: Sữa'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -306,7 +312,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(language: UiLanguage.vi),
+        theme: AppTheme.build(),
         home: LevelCompleteScreen(
           result: winResult,
           onNextLevel: () {},
@@ -317,7 +323,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('HOÀN THÀNH XUẤT SẮC!'), findsOneWidget);
+    expect(find.text('Hoàn thành xuất sắc!'), findsOneWidget);
     expect(find.text('3/3 sao'), findsOneWidget);
     expect(find.text(AppStrings.of(UiLanguage.vi).rankingRule), findsOneWidget);
     expect(find.text('Ca thường 20 + Ca ma 28 = 48 bước'), findsOneWidget);

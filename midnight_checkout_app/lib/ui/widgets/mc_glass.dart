@@ -1,56 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import '../theme/ui_assets.dart';
 import 'mc_asset_image.dart';
 
-/// Frosted glass container matching `render_gameplay.py` (`glass()`).
+/// Flat, square panel of the camera interface.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
     required this.child,
-    this.borderRadius = 14,
-    this.fillColor = AppColors.glassFill,
-    this.fillOpacity = 0.58,
-    this.rimColor = AppColors.glassRim,
+    this.fillColor = AppColors.inkDeep,
+    this.fillOpacity = 0.86,
+    this.rimColor = AppColors.line,
     this.padding,
   });
 
   final Widget child;
-  final double borderRadius;
   final Color fillColor;
   final double fillOpacity;
   final Color rimColor;
   final EdgeInsetsGeometry? padding;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: fillColor.withValues(alpha: fillOpacity),
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: rimColor.withValues(alpha: rimColor.a * .75)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x22041016),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: fillColor.withValues(alpha: fillOpacity),
+      border: Border.all(color: rimColor, width: 1.5),
+    ),
+    child: child,
+  );
 }
 
-enum McButtonVariant {
-  primary,
-  secondary,
-  pauseResume,
-  pauseSecondary,
-  pauseLeave
-}
+enum McButtonVariant { primary, secondary, danger }
 
 /// Standard interactive button honoring the 48 dp minimum touch target,
 /// Vietnamese typography, and screen-reader Semantics.
@@ -59,71 +40,30 @@ class McButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.detail,
     this.iconName,
     this.variant = McButtonVariant.secondary,
-    this.height = 52,
     this.semanticLabel,
   });
 
   final String label;
+
+  /// Second, smaller line under [label].
+  final Widget? detail;
   final VoidCallback? onPressed;
   final String? iconName;
   final McButtonVariant variant;
-  final double height;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final effectiveHeight =
-        height < AppTheme.minTouchTarget ? AppTheme.minTouchTarget : height;
-
-    late final Gradient gradient;
-    late final Color borderColor;
-    late final Color textColor;
-
-    switch (variant) {
-      case McButtonVariant.primary:
-        gradient = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF7BE7C4), Color(0xFF56CAA7)],
-        );
-        borderColor = const Color(0xFFB3F7E1);
-        textColor = AppColors.ink;
-      case McButtonVariant.secondary:
-        gradient = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF284D5B), Color(0xFF1A3642)],
-        );
-        borderColor = const Color(0xFF6B9BA4);
-        textColor = AppColors.paperWarm;
-      case McButtonVariant.pauseResume:
-        gradient = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF44C29E), Color(0xFF1B6D64)],
-        );
-        borderColor = const Color(0xFF92E9CF);
-        textColor = const Color(0xFFECF9F6);
-      case McButtonVariant.pauseSecondary:
-        gradient = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF3E7A91), Color(0xFF204256)],
-        );
-        borderColor = const Color(0xFF6FB4C2);
-        textColor = const Color(0xFFECF9F6);
-      case McButtonVariant.pauseLeave:
-        gradient = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF506F82), Color(0xFF3C3A4A)],
-        );
-        borderColor = const Color(0xFFB296A2);
-        textColor = AppColors.pauseLeaveText;
-    }
+    final primary = variant == McButtonVariant.primary;
+    final ink = switch (variant) {
+      McButtonVariant.primary => AppColors.inkDeep,
+      McButtonVariant.secondary => AppColors.paper,
+      McButtonVariant.danger => AppColors.dangerText,
+    };
 
     return Semantics(
       button: true,
@@ -132,53 +72,44 @@ class McButton extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1.0 : 0.45,
         child: Material(
-          color: Colors.transparent,
+          color: primary
+              ? AppColors.mint
+              : AppColors.inkDeep.withValues(alpha: .82),
+          shape: primary
+              ? const RoundedRectangleBorder()
+              : const RoundedRectangleBorder(
+                  side: BorderSide(color: AppColors.line, width: 1.5),
+                ),
           child: InkWell(
             onTap: onPressed,
-            borderRadius: BorderRadius.circular(14),
-            child: Ink(
-              height: effectiveHeight,
-              decoration: BoxDecoration(
-                gradient: gradient,
-                image: DecorationImage(
-                  fit: BoxFit.fill,
-                  image: AssetImage(switch (variant) {
-                    McButtonVariant.primary => enabled
-                        ? UiAssets.btnPrimaryNormal
-                        : UiAssets.btnPrimaryDisabled,
-                    McButtonVariant.secondary => enabled
-                        ? UiAssets.btnSecondaryNormal
-                        : UiAssets.btnSecondaryDisabled,
-                    McButtonVariant.pauseResume => UiAssets.pauseBtnResume,
-                    McButtonVariant.pauseSecondary =>
-                      UiAssets.pauseBtnSecondary,
-                    McButtonVariant.pauseLeave => UiAssets.pauseBtnLeave,
-                  }),
-                ),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: borderColor, width: 1.5),
-              ),
+            splashColor: ink.withValues(alpha: .16),
+            highlightColor: ink.withValues(alpha: .10),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: primary ? 58 : 50),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     if (iconName != null) ...<Widget>[
-                      McIcon(
-                        iconName!,
-                        size: 22,
-                        color: variant == McButtonVariant.primary
-                            ? AppColors.ink
-                            : textColor,
-                      ),
-                      const SizedBox(width: 10),
+                      McIcon(iconName!, size: 20, color: ink),
+                      const SizedBox(width: 12),
                     ],
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.heading(18, color: textColor),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.heading(18, color: ink),
+                          ),
+                          if (detail != null) detail!,
+                        ],
                       ),
                     ),
                   ],

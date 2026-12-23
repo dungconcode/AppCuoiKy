@@ -38,6 +38,43 @@ void main() {
     );
   }
 
+  testWidgets('Android Back leaves each screen instead of closing the app', (
+    tester,
+  ) async {
+    final spy = RecordingUiCallbacks();
+    Future<void> back(UiScreenRoute route, UiOverlayKind overlay) async {
+      await tester.pumpWidget(
+        wrap(
+          tester,
+          UiAppState(
+            route: route,
+            overlay: overlay,
+            levels: UiTestFixtures.sixLevels(),
+            settings: UiTestFixtures.defaultSettings,
+            activeSnapshot: UiTestFixtures.level1Snapshot(),
+          ),
+          spy,
+        ),
+      );
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+    }
+
+    await back(UiScreenRoute.levelSelect, UiOverlayKind.none);
+    await back(UiScreenRoute.settings, UiOverlayKind.none);
+    await back(UiScreenRoute.gameplay, UiOverlayKind.none);
+    await back(UiScreenRoute.gameplay, UiOverlayKind.pause);
+    await back(UiScreenRoute.gameplay, UiOverlayKind.confirmExit);
+    expect(spy.events, [
+      'backToMenu',
+      'closeSettings',
+      'pause',
+      'resume',
+      'cancelOverlay',
+    ]);
+  });
+
   testWidgets('3D cover blocks taps until fade ends and can retry a failure', (
     tester,
   ) async {
@@ -134,7 +171,7 @@ void main() {
       );
 
       await tester.pumpWidget(wrap(tester, state, spy));
-      expect(find.text('Saved shift · Shift 1 · 1/2 items'), findsOneWidget);
+      expect(find.text('Shift 1, 1/2 items collected'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('menu_btn_primary')));
@@ -152,9 +189,16 @@ void main() {
       );
 
       await tester.pumpWidget(wrap(tester, state, spy));
-      expect(find.text('SHIFT 01 / COMPLETED'), findsOneWidget);
-      expect(find.text('SHIFT 02 / UNLOCKED'), findsOneWidget);
-      expect(find.text('SHIFT 03 / LOCKED'), findsOneWidget);
+      expect(find.text('CAM 01'), findsOneWidget);
+      expect(find.text('CAM 02'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('level_card_3')),
+          matching: find.text('No signal yet'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No signal yet'), findsNWidgets(4));
 
       for (var i = 0; i < 3; i++) {
         final earned = tester.widget<Icon>(find.byKey(Key('shift_1_star_$i')));
@@ -297,7 +341,7 @@ void main() {
         final toggle = find.byKey(const Key('hud_camera_3d_toggle'));
         final hint = find.text(
           language == UiLanguage.en
-              ? 'Click to change view'
+              ? 'Tap to change view'
               : 'Bấm để đổi góc nhìn',
         );
         expect(hint, findsOneWidget);
@@ -528,7 +572,7 @@ void main() {
       );
 
       await tester.pumpWidget(wrap(tester, state, spy));
-      expect(find.text('PAUSED'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
       expect(find.text('00:12'), findsWidgets);
       expect(find.text('2 steps'), findsOneWidget);
       expect(find.text('1/2 items'), findsOneWidget);
@@ -618,11 +662,11 @@ void main() {
       );
 
       await tester.pumpWidget(wrap(tester, state, spy));
-      expect(find.textContaining('CONGRATULATIONS'), findsOneWidget);
-      expect(find.text('6 / 6 SHIFTS'), findsOneWidget);
+      expect(find.textContaining('Congratulations'), findsOneWidget);
+      expect(find.text('6/6 shifts'), findsOneWidget);
       expect(find.text('18:42,650'), findsOneWidget);
-      expect(find.text('NIGHT MANAGER'), findsOneWidget);
-      expect(find.text('7 / 7 ITEMS'), findsOneWidget);
+      expect(find.text('Night manager'), findsOneWidget);
+      expect(find.text('7/7 items'), findsOneWidget);
     });
 
     testWidgets(

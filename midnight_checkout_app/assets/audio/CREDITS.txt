@@ -1,0 +1,16 @@
+Nguồn âm thanh / Sound sources
+
+CC0 (public domain), opengameart.org:
+loop_store.wav     AMB Rain Loop 1, Kresiek The Furry     https://opengameart.org/content/amb-rain-loop-1
+footstep.wav       Footsteps, GboxMikeFozzy               https://opengameart.org/content/footsteps-0
+ghost_whisper.wav  Ghost, Ogrebane                        https://opengameart.org/content/ghost
+lose.wav           Horror Hit Soundpack 1, psychhead_     https://opengameart.org/content/horror-hit-soundpack-1
+button.wav         Interface Sounds, Kenney (kenney.nl)   https://opengameart.org/content/interface-sounds
+(Converted to mono WAV, volume adjusted.)
+
+From the group's own Assets/12_audio folder (volume adjusted):
+missing.wav, bump.wav (cart.wav)
+
+Generated for this game:
+loop_menu.wav, loop_heartbeat.wav, door_chime.wav, pick_up.wav, scan.wav,
+flashlight.wav, signal_lost.wav, win.wav

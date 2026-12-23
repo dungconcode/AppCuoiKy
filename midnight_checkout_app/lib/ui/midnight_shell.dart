@@ -10,6 +10,7 @@ import 'screens/shift_intro_screen.dart';
 import 'screens/splash_and_menu_screens.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
+import 'widgets/camera_fx.dart';
 import 'widgets/pause_and_modals.dart';
 import 'widgets/outcome_sequence.dart';
 
@@ -39,6 +40,7 @@ class _MidnightShellState extends State<MidnightShell> {
   BoardAtlasBundle? _ownedAtlas;
   final GlobalKey _gameBoard = GlobalKey();
   final ValueNotifier<bool> _firstPerson = ValueNotifier(false);
+  final ValueNotifier<bool> _flatBoard = ValueNotifier(false);
   String? _cameraRun;
 
   @override
@@ -61,6 +63,7 @@ class _MidnightShellState extends State<MidnightShell> {
   void dispose() {
     _ownedAtlas?.dispose();
     _firstPerson.dispose();
+    _flatBoard.dispose();
     super.dispose();
   }
 
@@ -107,7 +110,6 @@ class _MidnightShellState extends State<MidnightShell> {
           isRecordsView: s.route == UiScreenRoute.bestResults,
           onSelectLevel: cb.onSelectLevel,
           onSettings: cb.onOpenSettings,
-          reduceMotion: s.settings.reduceMotion,
           onBackToMenu: cb.onBackToMenu,
           language: lang,
         );
@@ -145,6 +147,7 @@ class _MidnightShellState extends State<MidnightShell> {
           presentationPaused: s.overlay != UiOverlayKind.none,
           boardKey: _gameBoard,
           cameraMode: _firstPerson,
+          flatBoard: _flatBoard,
         );
       case UiScreenRoute.caught:
         final result = s.lastResult;
@@ -293,6 +296,47 @@ class _MidnightShellState extends State<MidnightShell> {
     }
   }
 
+  bool get _backLeavesApp =>
+      widget.state.overlay == UiOverlayKind.none &&
+      (widget.state.route == UiScreenRoute.mainMenu ||
+          widget.state.route == UiScreenRoute.splash);
+
+  /// Android Back does what the on-screen way out of each screen does.
+  void _handleBack() {
+    final cb = widget.callbacks;
+    switch (widget.state.overlay) {
+      case UiOverlayKind.none:
+        break;
+      case UiOverlayKind.pause:
+        return cb.onResume();
+      case UiOverlayKind.saveError:
+        return; // The player must choose between retrying and leaving.
+      case UiOverlayKind.confirmRestart:
+      case UiOverlayKind.confirmExit:
+      case UiOverlayKind.confirmReplaceSession:
+      case UiOverlayKind.continueSavedSession:
+        return cb.onCancelOverlay();
+    }
+    switch (widget.state.route) {
+      case UiScreenRoute.splash:
+      case UiScreenRoute.mainMenu:
+      case UiScreenRoute.shiftIntro: // Handled by ShiftIntroScreen.
+        break;
+      case UiScreenRoute.gameplay:
+        cb.onPause();
+      case UiScreenRoute.settings:
+        cb.onCloseSettings();
+      case UiScreenRoute.orderBrief:
+      case UiScreenRoute.caught:
+        cb.onOpenLevelSelect();
+      case UiScreenRoute.levelSelect:
+      case UiScreenRoute.bestResults:
+      case UiScreenRoute.levelComplete:
+      case UiScreenRoute.promotion:
+        cb.onBackToMenu();
+    }
+  }
+
   Widget _buildScreen() {
     final state = widget.state;
     final snapshot = switch (state.route) {
@@ -318,30 +362,52 @@ class _MidnightShellState extends State<MidnightShell> {
         defeatAnimation: defeated ? animation : null,
         boardKey: _gameBoard,
         cameraMode: _firstPerson,
+        flatBoard: _flatBoard,
       ),
     );
   }
 
+  /// Which camera the player is looking at. A finished shift keeps its feed so
+  /// the closing board animation stays visible.
+  Object get _feed => switch (widget.state.route) {
+    UiScreenRoute.gameplay ||
+    UiScreenRoute.caught ||
+    UiScreenRoute.levelComplete ||
+    UiScreenRoute.promotion => 'shift',
+    final route => route,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final lang = widget.state.settings.language;
-    AppTypography.activeLanguage = lang;
+    final media = MediaQuery.of(context);
     final overlay = _buildOverlay();
     return Theme(
-      data: AppTheme.build(language: lang),
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          ExcludeSemantics(
-            excluding: overlay != null,
-            child: IgnorePointer(
-              ignoring: overlay != null,
-              child: _buildScreen(),
-            ),
+      data: AppTheme.build(),
+      child: MediaQuery(
+        data: media.copyWith(
+          disableAnimations:
+              media.disableAnimations || widget.state.settings.reduceMotion,
+        ),
+        child: PopScope(
+          canPop: _backLeavesApp,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) _handleBack();
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              ExcludeSemantics(
+                excluding: overlay != null,
+                child: IgnorePointer(
+                  ignoring: overlay != null,
+                  child: CameraCut(feed: _feed, child: _buildScreen()),
+                ),
+              ),
+              if (overlay != null)
+                Material(type: MaterialType.transparency, child: overlay),
+            ],
           ),
-          if (overlay != null)
-            Material(type: MaterialType.transparency, child: overlay),
-        ],
+        ),
       ),
     );
   }

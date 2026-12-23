@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
-import '../theme/ui_assets.dart';
+import 'camera_fx.dart';
 import 'mc_asset_image.dart';
 import 'mc_glass.dart';
 
-/// Pause overlay matching `Assets/01_screen_mockups/pause_popup.png`.
+/// Pause overlay.
 /// Keeps the frozen live board visible behind a darkened backdrop.
 class PauseOverlay extends StatelessWidget {
   const PauseOverlay({
@@ -35,173 +35,110 @@ class PauseOverlay extends StatelessWidget {
       color: AppColors.pauseBackdrop,
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.topCenter,
-          children: <Widget>[
-            // Main glass-bevel frame
-            Container(
-              margin: const EdgeInsets.only(top: 26),
-              padding: const EdgeInsets.fromLTRB(18, 42, 18, 20),
-              decoration: BoxDecoration(
-                image: const DecorationImage(image: AssetImage(UiAssets.pauseGlassFrame), fit: BoxFit.fill),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[Color(0xF0274E5C), Color(0xF51F2B3D)],
-                ),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: const Color(0xC276DFD8),
-                  width: 2.2,
-                ),
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x80041219),
-                    blurRadius: 24,
-                    offset: Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  // 4 metric pills (Ca, clock, steps, basket)
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.center,
-                    children: <Widget>[
-                      _PauseMetricPill(label: tr.shiftPill(snapshot.levelNumber)),
-                      _PauseMetricPill(
-                        iconName: 'timer',
-                        label: formatHudClock(snapshot.elapsedMs),
-                      ),
-                      _PauseMetricPill(
-                        iconName: 'steps',
-                        label: tr.stepsLabel(snapshot.steps),
-                      ),
-                      _PauseMetricPill(
-                        iconName: 'basket',
-                        label: tr.itemsPill(
-                          snapshot.isTwoPhase &&
-                                  snapshot.phase == UiShiftPhase.normal
-                              ? snapshot.bagSlots.length
-                              : snapshot.collectedCount,
-                          snapshot.isTwoPhase &&
-                                  snapshot.phase == UiShiftPhase.normal
-                              ? snapshot.bagCapacity
-                              : snapshot.totalItems,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  McButton(
-                    key: const Key('pause_btn_resume'),
-                    label: tr.btnResume,
-                    iconName: 'play',
-                    variant: McButtonVariant.pauseResume,
-                    onPressed: onResume,
-                  ),
-                  const SizedBox(height: 10),
-                  McButton(
-                    key: const Key('pause_btn_restart'),
-                    label: tr.btnRestart,
-                    iconName: 'restart',
-                    variant: McButtonVariant.pauseSecondary,
-                    onPressed: onRestart,
-                  ),
-                  const SizedBox(height: 10),
-                  McButton(
-                    key: const Key('pause_btn_settings'),
-                    label: tr.btnSettings,
-                    iconName: 'settings',
-                    variant: McButtonVariant.pauseSecondary,
-                    onPressed: onSettings,
-                  ),
-                  const SizedBox(height: 10),
-                  McButton(
-                    key: const Key('pause_btn_leave'),
-                    label: tr.btnSaveAndExit,
-                    iconName: 'logout',
-                    variant: McButtonVariant.pauseLeave,
-                    onPressed: onExitToMenu,
-                  ),
-                ],
-              ),
-            ),
-            // Floating title plate
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-              decoration: BoxDecoration(
-                image: const DecorationImage(image: AssetImage(UiAssets.pauseTitlePlate), fit: BoxFit.fill),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[Color(0xFF316973), Color(0xFF1E3247)],
-                ),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF82C5C5), width: 2),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    tr.pauseTitle,
-                    style: AppTypography.heading(
-                      24,
-                      color: AppColors.pauseTitleGold,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  McIcon(
-                    'pause',
-                    size: 22,
-                    color: AppColors.light,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PauseMetricPill extends StatelessWidget {
-  const _PauseMetricPill({required this.label, this.iconName});
-
-  final String label;
-  final String? iconName;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.pauseMetricBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.pauseMetricRim, width: 1.2),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        alignment: Alignment.center,
         children: <Widget>[
-          if (iconName != null) ...<Widget>[
-            McIcon(iconName!, size: 16, color: AppColors.goldLight),
-            const SizedBox(width: 5),
-          ],
-          Text(
-            label,
-            style: AppTypography.metric(13, color: AppColors.light),
+          const Positioned.fill(child: CameraScreen()),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: SingleChildScrollView(
+              child: GlassSurface(
+                fillOpacity: .97,
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    CameraTag(
+                      name:
+                          'CAM ${snapshot.levelNumber.toString().padLeft(2, '0')}',
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      tr.pauseTitle,
+                      style: AppTypography.heading(30, color: AppColors.paper),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 6,
+                      children: <Widget>[
+                        _PauseMetric(label: tr.shiftPill(snapshot.levelNumber)),
+                        _PauseMetric(
+                          iconName: 'timer',
+                          label: formatHudClock(snapshot.elapsedMs),
+                        ),
+                        _PauseMetric(
+                          iconName: 'steps',
+                          label: tr.stepsLabel(snapshot.steps),
+                        ),
+                        _PauseMetric(
+                          iconName: 'basket',
+                          label: tr.itemsPill(
+                            snapshot.collectedCount,
+                            snapshot.totalItems,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    McButton(
+                      key: const Key('pause_btn_resume'),
+                      label: tr.btnResume,
+                      iconName: 'play',
+                      variant: McButtonVariant.primary,
+                      onPressed: onResume,
+                    ),
+                    const SizedBox(height: 8),
+                    McButton(
+                      key: const Key('pause_btn_restart'),
+                      label: tr.btnRestart,
+                      iconName: 'restart',
+                      onPressed: onRestart,
+                    ),
+                    const SizedBox(height: 8),
+                    McButton(
+                      key: const Key('pause_btn_settings'),
+                      label: tr.btnSettings,
+                      iconName: 'settings',
+                      onPressed: onSettings,
+                    ),
+                    const SizedBox(height: 8),
+                    McButton(
+                      key: const Key('pause_btn_leave'),
+                      label: tr.btnSaveAndExit,
+                      iconName: 'logout',
+                      variant: McButtonVariant.danger,
+                      onPressed: onExitToMenu,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+class _PauseMetric extends StatelessWidget {
+  const _PauseMetric({required this.label, this.iconName});
+
+  final String label;
+  final String? iconName;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      if (iconName != null) ...<Widget>[
+        McIcon(iconName!, size: 16, color: AppColors.gold),
+        const SizedBox(width: 5),
+      ],
+      Text(label, style: AppTypography.metric(15, color: AppColors.paper)),
+    ],
+  );
 }
 
 /// Shared modal dialog matching `confirm_restart.png`, `confirm_exit.png`,
@@ -232,32 +169,16 @@ class McConfirmModal extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-          decoration: BoxDecoration(
-            color: const Color(0xF21A3743),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF7CA7AC), width: 1.8),
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: Color(0x99041016),
-                blurRadius: 24,
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
+        child: GlassSurface(
+          fillOpacity: .97,
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Container(
-                height: 2,
-                margin: const EdgeInsets.only(bottom: 14),
-                color: const Color(0x668AC4C2),
-              ),
               Text(
                 title,
-                style: AppTypography.heading(22, color: AppColors.light),
+                style: AppTypography.heading(24, color: AppColors.paper),
               ),
               const SizedBox(height: 10),
               for (final line in bodyLines) ...<Widget>[
@@ -278,26 +199,12 @@ class McConfirmModal extends StatelessWidget {
               McButton(
                 key: const Key('modal_secondary_btn'),
                 label: secondaryLabel,
-                variant: McButtonVariant.secondary,
                 onPressed: onSecondary,
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Optional subtle background plate for pause artwork when bundled.
-class PauseFrameBackdrop extends StatelessWidget {
-  const PauseFrameBackdrop({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const McAssetImage(
-      UiAssets.pauseGlassFrame,
-      fit: BoxFit.contain,
     );
   }
 }

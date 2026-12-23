@@ -16,25 +16,26 @@ abstract final class MovementConfig {
   // A one-cell marker overlaps the target lane by (1 - offset).
   static const turnAssistCells = 1 - minimumTurnOverlap;
   static const inputBufferSeconds = .20;
+  static const pendingTimeout = 1.0;
   static const colliderFraction = .70;
-  static const joystickSizeFraction = .28;
-  static const idleOpacity = .62;
-  static const activeOpacity = .94;
+  static const joystickSizeFraction = .34;
+  static const idleOpacity = .9;
+  static const activeOpacity = 1.0;
 }
 
 extension GridDirection on UiDirection {
   Offset get vector => switch (this) {
-        UiDirection.up => const Offset(0, -1),
-        UiDirection.down => const Offset(0, 1),
-        UiDirection.left => const Offset(-1, 0),
-        UiDirection.right => const Offset(1, 0),
-      };
+    UiDirection.up => const Offset(0, -1),
+    UiDirection.down => const Offset(0, 1),
+    UiDirection.left => const Offset(-1, 0),
+    UiDirection.right => const Offset(1, 0),
+  };
   UiDirection get opposite => switch (this) {
-        UiDirection.up => UiDirection.down,
-        UiDirection.down => UiDirection.up,
-        UiDirection.left => UiDirection.right,
-        UiDirection.right => UiDirection.left,
-      };
+    UiDirection.up => UiDirection.down,
+    UiDirection.down => UiDirection.up,
+    UiDirection.left => UiDirection.right,
+    UiDirection.right => UiDirection.left,
+  };
   bool get horizontal => this == UiDirection.left || this == UiDirection.right;
 }
 
@@ -61,12 +62,13 @@ class JoystickAxis {
         ? (offset.dx < 0 ? UiDirection.left : UiDirection.right)
         : (offset.dy < 0 ? UiDirection.up : UiDirection.down);
     final wasRunning = previous?.run ?? false;
-    final threshold = MovementConfig.runThreshold +
+    final threshold =
+        MovementConfig.runThreshold +
         (previous == null
             ? 0
             : wasRunning
-                ? -MovementConfig.runHysteresis
-                : MovementConfig.runHysteresis);
+            ? -MovementConfig.runHysteresis
+            : MovementConfig.runHysteresis);
     return value = (direction: direction, run: magnitude >= threshold);
   }
 }
@@ -75,8 +77,13 @@ class JoystickAxis {
 /// tiles form a corridor wide enough for the centred collider on either axis.
 /// Only arriving at a new centre commits a move to the rules engine.
 class GridMotion extends ChangeNotifier {
-  GridMotion(this.rows, this.anchor, this.facing, this.onArrive,
-      {this.onBlocked});
+  GridMotion(
+    this.rows,
+    this.anchor,
+    this.facing,
+    this.onArrive, {
+    this.onBlocked,
+  }) : _confirmed = anchor;
   List<String> rows;
   UiGridPos anchor;
   UiDirection facing;
@@ -90,6 +97,8 @@ class GridMotion extends ChangeNotifier {
   double _bufferRemaining = 0;
   UiDirection? _bufferedDirection;
   UiGridPos? _pending;
+  UiGridPos _confirmed;
+  double _pendingSeconds = 0;
   UiDirection? _reportedBlock;
   bool moving = false;
   double walkCycle = 0;
@@ -99,14 +108,17 @@ class GridMotion extends ChangeNotifier {
       (_edge?.vector ?? Offset.zero) * _distance;
 
   UiGridPos _step(UiGridPos source, UiDirection direction) => UiGridPos(
-      source.row + direction.vector.dy.toInt(),
-      source.col + direction.vector.dx.toInt());
+    source.row + direction.vector.dy.toInt(),
+    source.col + direction.vector.dx.toInt(),
+  );
 
   bool _open(UiGridPos source, UiDirection direction) {
     final dest = _step(source, direction);
     // The orthogonal sweep has constant clearance from the side walls.
-    assert(MovementConfig.colliderFraction > 0 &&
-        MovementConfig.colliderFraction <= 1);
+    assert(
+      MovementConfig.colliderFraction > 0 &&
+          MovementConfig.colliderFraction <= 1,
+    );
     return dest.row >= 1 &&
         dest.row <= rows.length &&
         dest.col >= 1 &&
@@ -126,8 +138,12 @@ class GridMotion extends ChangeNotifier {
     }
   }
 
-  void reconcile(UiGridPos position, UiDirection direction,
-      {bool reset = false}) {
+  void reconcile(
+    UiGridPos position,
+    UiDirection direction, {
+    bool reset = false,
+  }) {
+    _confirmed = position;
     if (!reset && position == _pending) {
       _pending = null;
       return;
@@ -145,6 +161,18 @@ class GridMotion extends ChangeNotifier {
   void advance(double seconds, {bool sprint = false}) {
     final desired = input;
     if (desired == null || seconds <= 0) return;
+    if (_pending == null) {
+      _pendingSeconds = 0;
+    } else if ((_pendingSeconds += seconds) > MovementConfig.pendingTimeout) {
+      // The rules never confirmed the last step (for example it landed while a
+      // cutscene locked input). Go back to the confirmed cell instead of
+      // waiting at the tile edge forever.
+      final keep = input, single = _singleStep;
+      reconcile(_confirmed, facing, reset: true);
+      _pendingSeconds = 0;
+      steer(keep, singleStep: single);
+      notifyListeners();
+    }
     final wasMoving = moving;
     final before = position;
     final previousFacing = facing;
@@ -153,15 +181,17 @@ class GridMotion extends ChangeNotifier {
     if (_bufferedDirection == desired.direction && _bufferRemaining == 0) {
       _bufferRemaining = MovementConfig.inputBufferSeconds;
     }
-    var budget = seconds *
+    var budget =
+        seconds *
         (sprint || desired.run
             ? MovementConfig.runCellsPerSecond
             : MovementConfig.walkCellsPerSecond);
     while (budget > .000001 && input != null) {
       var edge = _edge;
       if (edge == null) {
-        final preferred =
-            _bufferRemaining > 0 ? _bufferedDirection! : desired.direction;
+        final preferred = _bufferRemaining > 0
+            ? _bufferedDirection!
+            : desired.direction;
         facing = preferred;
         if (!_open(anchor, preferred)) {
           if (_pending == null && _reportedBlock != preferred) {
@@ -178,10 +208,12 @@ class GridMotion extends ChangeNotifier {
       final back = edge.opposite;
       final perpendicular = desired.direction.horizontal != edge.horizontal;
       final nextCell = _step(anchor, edge);
-      final nearPreviousTurn = perpendicular &&
+      final nearPreviousTurn =
+          perpendicular &&
           _distance <= MovementConfig.turnAssistCells + 1e-7 &&
           _open(anchor, desired.direction);
-      final nearNextTurn = perpendicular &&
+      final nearNextTurn =
+          perpendicular &&
           1 - _distance <= MovementConfig.turnAssistCells + 1e-7 &&
           _open(nextCell, desired.direction);
       if (perpendicular && !nearPreviousTurn && !nearNextTurn) {
@@ -204,6 +236,7 @@ class GridMotion extends ChangeNotifier {
       if (backwards) continue;
       anchor = nextCell;
       _pending = nextCell;
+      _pendingSeconds = 0;
       onArrive(edge);
       if (_singleStep) steer(null);
     }

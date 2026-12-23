@@ -26,83 +26,6 @@ int computeWallMask(List<String> rows, int r, int c) {
   return mask;
 }
 
-/// Paints the edge-to-edge tiled floor shell behind HUD, board, and controls,
-/// matching `render_gameplay.py` (`tiled_shell`).
-class TiledFloorShellPainter extends CustomPainter {
-  const TiledFloorShellPainter({
-    required this.gridSize,
-    this.atlas,
-  });
-
-  final int gridSize;
-  final BoardAtlasBundle? atlas;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final safeGrid = gridSize <= 0 ? 9 : gridSize;
-    final tileSize = size.width / safeGrid;
-    final rowsCount = (size.height / tileSize).ceil() + 1;
-
-    final basicPaint = Paint()..color = const Color(0xFF8EAFAF);
-    final variantPaint = Paint()..color = const Color(0xFF85A7A7);
-    final groutPaint = Paint()
-      ..color = const Color(0xFF638787)
-      ..strokeWidth = 1.0
-      ..style = PaintingStyle.stroke;
-
-    for (var r = 0; r < rowsCount; r++) {
-      for (var c = 0; c < safeGrid; c++) {
-        final rect = Rect.fromLTWH(
-          c * tileSize,
-          r * tileSize,
-          tileSize,
-          tileSize,
-        );
-        final isVariant = ((r * 7 + c * 11) % 7) == 3;
-        final img = isVariant ? atlas?.floorVariant : atlas?.floorBasic;
-        if (img != null) {
-          canvas.drawImageRect(
-            img,
-            Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-            rect,
-            Paint()..filterQuality = FilterQuality.low,
-          );
-        } else {
-          canvas.drawRect(rect, isVariant ? variantPaint : basicPaint);
-          canvas.drawRect(rect, groutPaint);
-        }
-      }
-    }
-
-    // Subtle top & bottom ambient vignette so glass HUD & controls remain crisp
-    final topGrad = const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: <Color>[Color(0x880A232F), Color(0x000A232F)],
-    ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.32));
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height * 0.32),
-      Paint()..shader = topGrad,
-    );
-
-    final bottomGrad = const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: <Color>[Color(0x000A232F), Color(0x550A232F)],
-    ).createShader(
-      Rect.fromLTWH(0, size.height * 0.72, size.width, size.height * 0.28),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, size.height * 0.72, size.width, size.height * 0.28),
-      Paint()..shader = bottomGrad,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant TiledFloorShellPainter oldDelegate) =>
-      oldDelegate.gridSize != gridSize || oldDelegate.atlas != atlas;
-}
-
 /// 2.5D orthographic board renderer driven strictly by [UiBoardSnapshot].
 /// Never computes rules, AI, or timers.
 class MazeBoardPainter extends CustomPainter {
@@ -157,15 +80,20 @@ class MazeBoardPainter extends CustomPainter {
     for (var r = 0; r < n; r++) {
       final rowStr = snapshot.gridRows[r];
       for (var c = 0; c < rowStr.length; c++) {
-        final rect =
-            Rect.fromLTWH(c * cellSize, r * cellSize, cellSize, cellSize);
+        final rect = Rect.fromLTWH(
+          c * cellSize,
+          r * cellSize,
+          cellSize,
+          cellSize,
+        );
         _drawFloorCell(canvas, rect, r, c);
         if (rowStr[c] == '#') {
           final mask = computeWallMask(snapshot.gridRows, r, c);
           _drawWallCell(canvas, rect, mask);
           if (mask == 5) {
-            final stock =
-                snapshot.levelNumber == 2 ? 'stock_chilled_v' : 'stock_dry_v';
+            final stock = snapshot.levelNumber == 2
+                ? 'stock_chilled_v'
+                : 'stock_dry_v';
             _drawAtlasSprite(canvas, stock, rect);
           }
         }
@@ -252,8 +180,11 @@ class MazeBoardPainter extends CustomPainter {
     }
 
     // 7. Exit portal E (+ stationary living customer behind E during Normal phase)
-    final exitRect =
-        _cellRect(snapshot.exitPos.row, snapshot.exitPos.col, cellSize);
+    final exitRect = _cellRect(
+      snapshot.exitPos.row,
+      snapshot.exitPos.col,
+      cellSize,
+    );
     final defeat = defeatProgress;
     if (defeat != null &&
         snapshot.demonMorphActive &&
@@ -262,11 +193,7 @@ class MazeBoardPainter extends CustomPainter {
     } else if (snapshot.isTwoPhase &&
         (snapshot.phase == UiShiftPhase.normal || snapshot.demonMorphActive) &&
         snapshot.customerId != null) {
-      _drawLivingCustomerBehindCounter(
-        canvas,
-        exitRect,
-        snapshot.customerId!,
-      );
+      _drawLivingCustomerBehindCounter(canvas, exitRect, snapshot.customerId!);
     }
     _drawExitPortal(canvas, exitRect);
 
@@ -331,9 +258,15 @@ class MazeBoardPainter extends CustomPainter {
     final t = reduceMotion ? 1.0 : moveLerp.clamp(0.0, 1.0);
     final from = previousPlayerPos ?? snapshot.playerPos;
     final interpRow = ui.lerpDouble(
-        from.row.toDouble(), snapshot.playerPos.row.toDouble(), t)!;
+      from.row.toDouble(),
+      snapshot.playerPos.row.toDouble(),
+      t,
+    )!;
     final interpCol = ui.lerpDouble(
-        from.col.toDouble(), snapshot.playerPos.col.toDouble(), t)!;
+      from.col.toDouble(),
+      snapshot.playerPos.col.toDouble(),
+      t,
+    )!;
     final playerRect = Rect.fromLTWH(
       ((playerPosition?.dx ?? interpCol) - 1) * cellSize,
       ((playerPosition?.dy ?? interpRow) - 1) * cellSize,
@@ -348,7 +281,11 @@ class MazeBoardPainter extends CustomPainter {
     // 11. Wall bump flash edge (150 ms)
     if (wallBumpDirection != null && wallBumpIntensity > 0) {
       _drawWallBumpFlash(
-          canvas, playerRect, wallBumpDirection!, wallBumpIntensity);
+        canvas,
+        playerRect,
+        wallBumpDirection!,
+        wallBumpIntensity,
+      );
     }
 
     // 12. Two-phase board-space lighting overlay (normal bright vs haunted dark)
@@ -441,7 +378,11 @@ class MazeBoardPainter extends CustomPainter {
     if ((mask & 4) == 0) {
       canvas.drawRect(
         Rect.fromLTWH(
-            rect.left, rect.bottom - edge * 1.4, rect.width, edge * 1.4),
+          rect.left,
+          rect.bottom - edge * 1.4,
+          rect.width,
+          edge * 1.4,
+        ),
         Paint()..color = const Color(0xFF18323E),
       );
     }
@@ -478,9 +419,11 @@ class MazeBoardPainter extends CustomPainter {
       ..color = AppColors.visionStripe
       ..strokeWidth = math.max(1.2, rect.width * 0.08);
     final step = math.max(4.0, rect.width * 0.24);
-    for (var offset = -rect.height;
-        offset < rect.width + rect.height;
-        offset += step) {
+    for (
+      var offset = -rect.height;
+      offset < rect.width + rect.height;
+      offset += step
+    ) {
       canvas.drawLine(
         Offset(rect.left + offset, rect.top),
         Offset(rect.left + offset + rect.height, rect.bottom),
@@ -578,15 +521,23 @@ class MazeBoardPainter extends CustomPainter {
         canvas.drawImageRect(
           openImg,
           Rect.fromLTWH(
-              0, 0, openImg.width.toDouble(), openImg.height.toDouble()),
+            0,
+            0,
+            openImg.width.toDouble(),
+            openImg.height.toDouble(),
+          ),
           rect.deflate(rect.width * 0.08),
           Paint()..filterQuality = FilterQuality.medium,
         );
         return;
       }
     }
-    final drawn =
-        _drawAtlasSprite(canvas, snapshot.exitAssetKey, rect, scale: 0.86);
+    final drawn = _drawAtlasSprite(
+      canvas,
+      snapshot.exitAssetKey,
+      rect,
+      scale: 0.86,
+    );
     if (!drawn) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -607,11 +558,7 @@ class MazeBoardPainter extends CustomPainter {
     final polePaint = Paint()
       ..color = ready ? AppColors.mint : AppColors.gold
       ..strokeWidth = 1.6;
-    canvas.drawLine(
-      origin,
-      origin.translate(0, flagSize),
-      polePaint,
-    );
+    canvas.drawLine(origin, origin.translate(0, flagSize), polePaint);
     final flag = Path()
       ..moveTo(origin.dx, origin.dy)
       ..lineTo(origin.dx + flagSize * 0.85, origin.dy + flagSize * 0.28)
@@ -636,7 +583,11 @@ class MazeBoardPainter extends CustomPainter {
         canvas.drawImageRect(
           shimmer,
           Rect.fromLTWH(
-              0, 0, shimmer.width.toDouble(), shimmer.height.toDouble()),
+            0,
+            0,
+            shimmer.width.toDouble(),
+            shimmer.height.toDouble(),
+          ),
           rect.deflate(rect.width * 0.1),
           Paint()..color = Colors.white.withValues(alpha: 0.72),
         );
@@ -656,15 +607,22 @@ class MazeBoardPainter extends CustomPainter {
     final key = '${ghost.type.spriteId} · ${ghost.facing.atlasFacing}';
     final animate = !reduceMotion && !snapshot.isPaused;
     final walking = progress < 1;
-    final walkPhase =
-        animate && walking ? math.sin(progress * math.pi * 2) : 0.0;
+    final walkPhase = animate && walking
+        ? math.sin(progress * math.pi * 2)
+        : 0.0;
     final hover = animate && !walking
         ? -rect.height *
-            .12 *
-            (.5 - .5 * math.cos(ghostIdlePhase * math.pi * 2))
+              .12 *
+              (.5 - .5 * math.cos(ghostIdlePhase * math.pi * 2))
         : 0.0;
-    final drawn = _drawAtlasSprite(canvas, key, rect.shift(Offset(0, hover)),
-        scale: 1.06, walkStride: walkPhase, walkFacing: ghost.facing);
+    final drawn = _drawAtlasSprite(
+      canvas,
+      key,
+      rect.shift(Offset(0, hover)),
+      scale: 1.06,
+      walkStride: walkPhase,
+      walkFacing: ghost.facing,
+    );
     if (!drawn) {
       canvas.drawCircle(
         rect.center,
@@ -675,8 +633,10 @@ class MazeBoardPainter extends CustomPainter {
 
     if (ghost.mode == UiGhostMode.alert || ghost.mode == UiGhostMode.chase) {
       final preparing = ghost.mode == UiGhostMode.alert;
-      final center =
-          Offset(rect.center.dx, rect.top + hover + rect.height * .07);
+      final center = Offset(
+        rect.center.dx,
+        rect.top + hover + rect.height * .07,
+      );
       final height = math.max(12.0, rect.height * (preparing ? .39 : .30));
       final marker = RRect.fromRectAndRadius(
         Rect.fromCenter(center: center, width: height * .68, height: height),
@@ -684,19 +644,21 @@ class MazeBoardPainter extends CustomPainter {
       );
       canvas.drawRRect(marker, Paint()..color = const Color(0xff582942));
       canvas.drawRRect(
-          marker,
-          Paint()
-            ..color = preparing ? AppColors.goldLight : AppColors.dangerRed
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2);
+        marker,
+        Paint()
+          ..color = preparing ? AppColors.goldLight : AppColors.dangerRed
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
       final ink = Paint()
         ..color = preparing ? AppColors.goldLight : Colors.white;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(
-              center: center.translate(0, -height * .10),
-              width: height * .16,
-              height: height * .39),
+            center: center.translate(0, -height * .10),
+            width: height * .16,
+            height: height * .39,
+          ),
           Radius.circular(height * .06),
         ),
         ink,
@@ -716,24 +678,32 @@ class MazeBoardPainter extends CustomPainter {
     final victory = victoryProgress ?? 0;
     final celebrating = victory > 0 && victory < 1;
     final bounce = celebrating ? math.sin(victory * math.pi * 2).abs() : 0.0;
-    final facing =
-        celebrating ? UiDirection.down : playerFacing ?? snapshot.playerFacing;
+    final facing = celebrating
+        ? UiDirection.down
+        : playerFacing ?? snapshot.playerFacing;
     final key = UiAssets.playerAtlasKey(facing.atlasFacing);
     final walk = playerPosition == null
         ? (progress > 0 && progress < 1 ? progress : null)
         : playerWalkCycle;
-    final stride =
-        walk == null || reduceMotion ? 0.0 : math.sin(walk * math.pi * 2);
+    final stride = walk == null || reduceMotion
+        ? 0.0
+        : math.sin(walk * math.pi * 2);
     final idle = walk == null && !snapshot.isPaused && !reduceMotion;
-    final breath =
-        idle ? .5 - .5 * math.cos(ghostIdlePhase * math.pi * 2) : 0.0;
-    final body =
-        rect.shift(Offset(0, -rect.height * (.024 * breath + .43 * bounce)));
-    final drawn = _drawAtlasSprite(canvas, key, body,
-        scale: .96,
-        verticalStretch: 1 + .045 * breath,
-        walkStride: stride,
-        walkFacing: facing);
+    final breath = idle
+        ? .5 - .5 * math.cos(ghostIdlePhase * math.pi * 2)
+        : 0.0;
+    final body = rect.shift(
+      Offset(0, -rect.height * (.024 * breath + .43 * bounce)),
+    );
+    final drawn = _drawAtlasSprite(
+      canvas,
+      key,
+      body,
+      scale: .96,
+      verticalStretch: 1 + .045 * breath,
+      walkStride: stride,
+      walkFacing: facing,
+    );
     if (!drawn) {
       canvas.drawCircle(
         rect.center,
@@ -753,10 +723,9 @@ class MazeBoardPainter extends CustomPainter {
         : const Interval(.36, .80, curve: Curves.easeInOut).transform(progress);
     final facing = playerFacing ?? snapshot.playerFacing;
     final direction = facing == UiDirection.left ? 1.0 : -1.0;
-    final tileAtImpact = tile.shift(Offset(
-      direction * tile.width * .26 * recoil,
-      tile.height * .18 * fall,
-    ));
+    final tileAtImpact = tile.shift(
+      Offset(direction * tile.width * .26 * recoil, tile.height * .18 * fall),
+    );
     final pivot = tileAtImpact.center.translate(0, tileAtImpact.height * .25);
     canvas.save();
     canvas.translate(pivot.dx, pivot.dy);
@@ -764,16 +733,24 @@ class MazeBoardPainter extends CustomPainter {
     canvas.translate(-pivot.dx, -pivot.dy);
     final sheet = atlas?.linhDemonRecoil;
     if (sheet != null && recoil > 0) {
-      _drawSheetFrame(canvas, sheet, 2, 1, recoil < .58 ? 0 : 1,
-          tileAtImpact.inflate(tile.width * .08));
+      _drawSheetFrame(
+        canvas,
+        sheet,
+        2,
+        1,
+        recoil < .58 ? 0 : 1,
+        tileAtImpact.inflate(tile.width * .08),
+      );
     } else if (!_drawAtlasSprite(
       canvas,
       UiAssets.playerAtlasKey(facing.atlasFacing),
       tileAtImpact,
       scale: .96,
     )) {
-      canvas.drawOval(tileAtImpact.deflate(tile.width * .28),
-          Paint()..color = AppColors.mint);
+      canvas.drawOval(
+        tileAtImpact.deflate(tile.width * .28),
+        Paint()..color = AppColors.mint,
+      );
     }
     canvas.restore();
   }
@@ -795,24 +772,37 @@ class MazeBoardPainter extends CustomPainter {
     }
     final center = body.center;
     canvas.drawOval(
-        body.deflate(body.width * .17), Paint()..color = AppColors.inkDeep);
+      body.deflate(body.width * .17),
+      Paint()..color = AppColors.inkDeep,
+    );
     final eyes = Paint()..color = const Color(0xffc0a4ff);
     for (final offset in [-.12, .12]) {
       canvas.drawCircle(
-          center.translate(offset * body.width, -body.height * .1),
-          body.width * .047,
-          eyes);
+        center.translate(offset * body.width, -body.height * .1),
+        body.width * .047,
+        eyes,
+      );
     }
   }
 
-  void _drawSheetFrame(Canvas canvas, ui.Image image, int columns, int rows,
-      int frame, Rect target) {
+  void _drawSheetFrame(
+    Canvas canvas,
+    ui.Image image,
+    int columns,
+    int rows,
+    int frame,
+    Rect target,
+  ) {
     final width = image.width / columns;
     final height = image.height / rows;
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(
-          frame % columns * width, frame ~/ columns * height, width, height),
+        frame % columns * width,
+        frame ~/ columns * height,
+        width,
+        height,
+      ),
       target,
       Paint()..filterQuality = FilterQuality.medium,
     );
@@ -830,17 +820,18 @@ class MazeBoardPainter extends CustomPainter {
       paint.color = (i.isEven ? AppColors.goldLight : AppColors.mintSoft)
           .withValues(alpha: fade);
       canvas.drawPath(
-          Path()
-            ..moveTo(center.dx, center.dy - size)
-            ..lineTo(center.dx + size * .35, center.dy - size * .28)
-            ..lineTo(center.dx + size, center.dy)
-            ..lineTo(center.dx + size * .35, center.dy + size * .28)
-            ..lineTo(center.dx, center.dy + size)
-            ..lineTo(center.dx - size * .35, center.dy + size * .28)
-            ..lineTo(center.dx - size, center.dy)
-            ..lineTo(center.dx - size * .35, center.dy - size * .28)
-            ..close(),
-          paint);
+        Path()
+          ..moveTo(center.dx, center.dy - size)
+          ..lineTo(center.dx + size * .35, center.dy - size * .28)
+          ..lineTo(center.dx + size, center.dy)
+          ..lineTo(center.dx + size * .35, center.dy + size * .28)
+          ..lineTo(center.dx, center.dy + size)
+          ..lineTo(center.dx - size * .35, center.dy + size * .28)
+          ..lineTo(center.dx - size, center.dy)
+          ..lineTo(center.dx - size * .35, center.dy - size * .28)
+          ..close(),
+        paint,
+      );
     }
   }
 
@@ -875,25 +866,35 @@ class MazeBoardPainter extends CustomPainter {
       final side = facing == UiDirection.left || facing == UiDirection.right;
       final split = entry.pivotY - .15;
       final bob = -drawH * .045 * walkStride.abs();
-      Rect slice(Rect area, double left, double top, double width,
-              double height) =>
-          Rect.fromLTWH(
-              area.left + left * area.width,
-              area.top + top * area.height,
-              width * area.width,
-              height * area.height);
+      Rect slice(
+        Rect area,
+        double left,
+        double top,
+        double width,
+        double height,
+      ) => Rect.fromLTWH(
+        area.left + left * area.width,
+        area.top + top * area.height,
+        width * area.width,
+        height * area.height,
+      );
       for (var leg = 0; leg < 2; leg++) {
         final stride = leg == 0 ? walkStride : -walkStride;
         final x = side ? drawW * .11 * stride : drawW * .025 * stride;
         final y = bob - drawH * .095 * math.max(0.0, stride);
         canvas.drawImageRect(
-            image,
-            slice(entry.rect, leg * .5, split, .5, 1 - split),
-            slice(dst, leg * .5, split, .5, 1 - split).shift(Offset(x, y)),
-            paint);
+          image,
+          slice(entry.rect, leg * .5, split, .5, 1 - split),
+          slice(dst, leg * .5, split, .5, 1 - split).shift(Offset(x, y)),
+          paint,
+        );
       }
-      canvas.drawImageRect(image, slice(entry.rect, 0, 0, 1, split + .045),
-          slice(dst, 0, 0, 1, split + .045).shift(Offset(0, bob)), paint);
+      canvas.drawImageRect(
+        image,
+        slice(entry.rect, 0, 0, 1, split + .045),
+        slice(dst, 0, 0, 1, split + .045).shift(Offset(0, bob)),
+        paint,
+      );
     }
     return true;
   }
@@ -905,8 +906,9 @@ class MazeBoardPainter extends CustomPainter {
     double intensity,
   ) {
     final paint = Paint()
-      ..color =
-          AppColors.wallHitFlash.withValues(alpha: intensity.clamp(0.0, 1.0))
+      ..color = AppColors.wallHitFlash.withValues(
+        alpha: intensity.clamp(0.0, 1.0),
+      )
       ..strokeWidth = math.max(3.0, cellRect.width * 0.12)
       ..strokeCap = StrokeCap.round;
 
@@ -931,8 +933,10 @@ class MazeBoardPainter extends CustomPainter {
     final drawn = _drawAtlasSprite(canvas, item.sku, rect, scale: 0.78);
     if (!drawn) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect.deflate(rect.width * 0.22),
-            Radius.circular(rect.width * 0.14)),
+        RRect.fromRectAndRadius(
+          rect.deflate(rect.width * 0.22),
+          Radius.circular(rect.width * 0.14),
+        ),
         Paint()..color = AppColors.gold,
       );
     }
@@ -941,11 +945,7 @@ class MazeBoardPainter extends CustomPainter {
   void _drawReturnOriginMarker(Canvas canvas, Rect rect) {
     final center = rect.center;
     final radius = rect.width * 0.42;
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()..color = const Color(0x33F2A93B),
-    );
+    canvas.drawCircle(center, radius, Paint()..color = const Color(0x33F2A93B));
     canvas.drawCircle(
       center,
       radius,
@@ -995,7 +995,11 @@ class MazeBoardPainter extends CustomPainter {
       canvas.drawImageRect(
         wishImg,
         Rect.fromLTWH(
-            0, 0, wishImg.width.toDouble(), wishImg.height.toDouble()),
+          0,
+          0,
+          wishImg.width.toDouble(),
+          wishImg.height.toDouble(),
+        ),
         rect.deflate(rect.width * 0.1),
         Paint()..filterQuality = FilterQuality.medium,
       );
@@ -1178,10 +1182,7 @@ class MazeBoardPainter extends CustomPainter {
             ..color = const Color.fromRGBO(255, 255, 255, 0.38),
         );
       } else {
-        canvas.drawRect(
-          boardRect,
-          Paint()..color = const Color(0x16EAF9FF),
-        );
+        canvas.drawRect(boardRect, Paint()..color = const Color(0x16EAF9FF));
       }
     } else {
       final img = atlas?.lightingHaunted;

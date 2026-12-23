@@ -40,7 +40,8 @@ class _OutcomeSequenceState extends State<OutcomeSequence>
   );
   late final Animation<double> _scale = _timeline.drive(
     CurveTween(
-        curve: const Interval(_popupStart, 1, curve: Curves.easeOutCubic)),
+      curve: const Interval(_popupStart, 1, curve: Curves.easeOutCubic),
+    ),
   );
 
   @override
@@ -66,7 +67,8 @@ class _OutcomeSequenceState extends State<OutcomeSequence>
     return AnimatedBuilder(
       animation: _timeline,
       child: ExcludeSemantics(
-          child: IgnorePointer(child: widget.board(_boardProgress))),
+        child: IgnorePointer(child: widget.board(_boardProgress)),
+      ),
       builder: (context, board) {
         final show = _timeline.value >= _popupStart;
         final interactive = _timeline.value == 1;
@@ -80,28 +82,24 @@ class _OutcomeSequenceState extends State<OutcomeSequence>
                 color: const Color(0xff080f18)
                     .withValues(alpha: .66 * _scale.value),
               ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints:
-                          const BoxConstraints(maxWidth: 450, maxHeight: 840),
-                      child: Transform.scale(
-                        key: Key(widget.defeated
-                            ? 'loss_popup_scale'
-                            : 'win_popup_scale'),
-                        scale: widget.reduceMotion ? 1 : _scale.value,
-                        child: ExcludeSemantics(
-                          excluding: !interactive,
-                          child: IgnorePointer(
-                            ignoring: !interactive,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(20),
-                              child: widget.result,
-                            ),
-                          ),
-                        ),
+              Center(
+                child: ConstrainedBox(
+                  // Fills a phone; stays a panel on wide screens.
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Transform.scale(
+                    key: Key(
+                      widget.defeated ? 'loss_popup_scale' : 'win_popup_scale',
+                    ),
+                    // A lost feed opens like an old tube screen.
+                    scaleX: widget.reduceMotion || widget.defeated
+                        ? 1
+                        : _scale.value,
+                    scaleY: widget.reduceMotion ? 1 : _scale.value,
+                    child: ExcludeSemantics(
+                      excluding: !interactive,
+                      child: IgnorePointer(
+                        ignoring: !interactive,
+                        child: widget.result,
                       ),
                     ),
                   ),

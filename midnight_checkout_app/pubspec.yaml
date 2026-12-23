@@ -6,6 +6,7 @@ environment:
   sdk: '>=3.13.0 <4.0.0'
   flutter: '>=3.47.0'
 dependencies:
+  audioplayers: ^6.8.1
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
@@ -17,19 +18,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: Creepster
+    - family: ChakraPetch
       fonts:
-        - asset: assets/fonts/Creepster-Regular.ttf
-    - family: GrenzeGotisch
-      fonts:
-        - asset: assets/fonts/GrenzeGotisch-Bold.ttf
-    - family: HorrorTitle
-      fonts:
-        - asset: assets/fonts/Creepster-Regular.ttf
-    - family: MysteryBody
-      fonts:
-        - asset: assets/fonts/GrenzeGotisch-Bold.ttf
+        - asset: assets/fonts/ChakraPetch-Bold.ttf
   assets:
+    - assets/audio/
     - assets/backgrounds/
     - assets/backgrounds/two_phase/
     - assets/board_3d/
@@ -39,6 +32,7 @@ flutter:
     - assets/characters/two_phase/player/
     - assets/data/
     - assets/environment/floors/
+    - assets/fonts/ChakraPetch-OFL.txt
     - assets/fonts/BarlowCondensed-OFL.txt
     - assets/fonts/CormorantGaramond-OFL.txt
     - assets/environment/walls/

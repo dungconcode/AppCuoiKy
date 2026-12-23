@@ -4,10 +4,40 @@ import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/ui_assets.dart';
+import '../widgets/camera_fx.dart';
 import '../widgets/mc_asset_image.dart';
 import '../widgets/mc_glass.dart';
 
-/// Splash screen matching `Assets/01_screen_mockups/splash_screen.png`.
+class _GameTitle extends StatelessWidget {
+  const _GameTitle();
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        GlitchText(
+          'Midnight',
+          style: AppTypography.heading(
+            54,
+            color: AppColors.paper,
+          ).copyWith(height: 1.08),
+        ),
+        GlitchText(
+          'Checkout',
+          style: AppTypography.heading(
+            54,
+            color: AppColors.mint,
+          ).copyWith(height: 1.08),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The monitor warming up: static, the game title and a progress bar.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({
     super.key,
@@ -21,60 +51,48 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ink,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
-          child: Column(
-            children: <Widget>[
-              const SizedBox(height: 28),
-              McAssetImage(
-                UiAssets.gameLogo,
-                height: 92,
-                fallback: Column(
-                  children: <Widget>[
-                    Text(
-                      'MIDNIGHT',
-                      style: AppTypography.heading(34, color: AppColors.light),
+      backgroundColor: AppColors.inkDeep,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          const Opacity(opacity: .16, child: CameraStatic()),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const CameraTag(name: 'CAM 00', trailing: CameraClock()),
+                  const Spacer(),
+                  const _GameTitle(),
+                  const Spacer(flex: 2),
+                  Text(
+                    statusText,
+                    style: AppTypography.body(14, color: AppColors.paper),
+                  ),
+                  const SizedBox(height: 10),
+                  LinearProgressIndicator(
+                    value: progress.clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: AppColors.tealDark,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.mint,
                     ),
-                    Text(
-                      'CHECKOUT',
-                      style: AppTypography.heading(34, color: AppColors.mint),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const Spacer(),
-              const McIcon('basket', size: 52, color: AppColors.gold),
-              const Spacer(),
-              Text(
-                statusText,
-                style: AppTypography.body(14, color: AppColors.secondaryText),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: progress.clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFF1E3A45),
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(AppColors.mint),
-                ),
-              ),
-              const SizedBox(height: 36),
-            ],
+            ),
           ),
-        ),
+          const CameraScreen(),
+        ],
       ),
     );
   }
 }
 
-/// Main Menu screen matching `Assets/01_screen_mockups/main_menu.png`.
-/// Uses `bg_menu.png` directly (which already depicts Linh + ghosts in the rain;
-/// never overlays a duplicate Linh sprite).
+/// Main menu: camera 00 watching the shop front.
+/// `bg_menu.png` already depicts Linh and the ghosts in the rain, so no
+/// character sprite is drawn on top.
 class MainMenuScreen extends StatelessWidget {
   const MainMenuScreen({
     super.key,
@@ -95,7 +113,7 @@ class MainMenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasSave = savedSession != null;
+    final saved = savedSession;
     final tr = AppStrings.of(language);
 
     return Scaffold(
@@ -106,95 +124,64 @@ class MainMenuScreen extends StatelessWidget {
           const McAssetImage(
             UiAssets.bgMenu,
             fit: BoxFit.cover,
-            fallback: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[Color(0xFF0E232E), Color(0xFF07131A)],
-                ),
-              ),
-            ),
+            fallback: ColoredBox(color: AppColors.inkDeep),
           ),
-          // Bottom gradient scrim for readable menu controls
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: <double>[0.0, 0.58, 0.82, 1.0],
+                stops: <double>[0.0, 0.34, 0.66, 0.84, 1.0],
                 colors: <Color>[
-                  Color(0x66041119),
-                  Color(0x00041119),
-                  Color(0xA6041119),
-                  Color(0xDC041119),
+                  Color(0xB307141B),
+                  Color(0x0007141B),
+                  Color(0x0007141B),
+                  Color(0xCC07141B),
+                  Color(0xF207141B),
                 ],
               ),
             ),
           ),
+          const CameraScreen(),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Column(
-                    children: <Widget>[
-                      Text(
-                        'MIDNIGHT',
-                        style: AppTypography.heading(44, color: AppColors.light),
-                      ),
-                      Text(
-                        'CHECKOUT',
-                        style: AppTypography.heading(44, color: AppColors.mint),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    tr.menuSubtitle,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.heading(15, color: AppColors.paper),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    tr.menuTagline,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.body(13, color: AppColors.secondaryText),
-                  ),
+                  const CameraTag(name: 'CAM 00', trailing: CameraClock()),
+                  const SizedBox(height: 14),
+                  const _GameTitle(),
                   const Spacer(),
-                  if (hasSave) ...<Widget>[
-                    Text(
-                      tr.savedSessionBanner(
-                        savedSession!.levelNumber,
-                        savedSession!.collectedItems,
-                        savedSession!.totalItems,
-                      ),
-                      key: const Key('menu_saved_session_label'),
-                      textAlign: TextAlign.center,
-                      style: AppTypography.body(
-                        13,
-                        color: AppColors.mintBright,
-                        weight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
                   McButton(
                     key: const Key('menu_btn_primary'),
-                    label: hasSave ? tr.btnContinue : tr.btnNewGame,
+                    label: saved != null ? tr.btnContinue : tr.btnNewGame,
+                    detail: saved == null
+                        ? null
+                        : Text(
+                            tr.savedSessionBanner(
+                              saved.levelNumber,
+                              saved.collectedItems,
+                              saved.totalItems,
+                            ),
+                            key: const Key('menu_saved_session_label'),
+                            style: AppTypography.body(
+                              13,
+                              color: AppColors.tealDark,
+                            ),
+                          ),
                     iconName: 'play',
                     variant: McButtonVariant.primary,
-                    onPressed: hasSave ? onContinue : onSelectShift,
+                    onPressed: saved != null ? onContinue : onSelectShift,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   McButton(
                     key: const Key('menu_btn_select_shift'),
                     label: tr.btnSelectShift,
                     iconName: 'flag',
-                    variant: McButtonVariant.secondary,
                     onPressed: onSelectShift,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Row(
                     children: <Widget>[
                       Expanded(
@@ -202,17 +189,15 @@ class MainMenuScreen extends StatelessWidget {
                           key: const Key('menu_btn_records'),
                           label: tr.btnRecords,
                           iconName: 'trophy',
-                          variant: McButtonVariant.secondary,
                           onPressed: onBestResults,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: McButton(
                           key: const Key('menu_btn_settings'),
                           label: tr.btnSettings,
                           iconName: 'settings',
-                          variant: McButtonVariant.secondary,
                           onPressed: onSettings,
                         ),
                       ),

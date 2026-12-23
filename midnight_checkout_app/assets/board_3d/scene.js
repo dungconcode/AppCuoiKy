@@ -34,12 +34,29 @@
   const fixtureGeometry = new T.BoxGeometry(.64, .023, .12);
   const fixtureMaterial = new T.MeshBasicMaterial({color: 0xf1ead1});
   const ceilingColor = new T.Color(0x789197);
+  // Low gondolas for the overhead view. They read as shelves from above and
+  // never hide the item or person in the aisle behind them.
+  const shelfParts = {
+    base: [new T.BoxGeometry(1, .30, 1), 0x24525e],
+    tray: [new T.BoxGeometry(.93, .03, .93), 0x12303a],
+    goods: [new T.BoxGeometry(.17, 1, .30), 0xffffff],
+    // Full-height version for the first-person view.
+    wall: [new T.BoxGeometry(1, 1.16, 1), 0x24525e],
+    lip: [new T.BoxGeometry(.98, .035, .07), 0xe9ece0],
+    pack: [new T.BoxGeometry(1, 1, .05), 0xffffff],
+  };
+  for (const part of Object.values(shelfParts)) {
+    part[1] = new T.MeshLambertMaterial({color: part[1]});
+    part[1].userData.mcColor = part[1].color.clone();
+  }
+  const goodsColors = [0xf0bd62, 0xd9705f, 0x7fd6b8, 0xe9f4e9, 0xd99a6c, 0x5ba3b8]
+    .map((hex) => new T.Color(hex));
   world.add(ambient, ceiling, torch, torch.target);
   const loader = new T.GLTFLoader();
   const yaw = {down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2};
   const vectors = {down: [0, 1], right: [1, 0], up: [0, -1], left: [-1, 0]};
   const baseModels = [
-    'linh', 'shelf', 'register', 'floor_basic', 'floor_variant', 'floor_start',
+    'linh', 'register', 'floor_basic', 'floor_variant', 'floor_start',
     'floor_checkpoint', 'floor_exit', 'wet_puddle', 'ghost_vision', 'flashlight_beam',
   ];
   const eyeAim = new T.Vector3();
@@ -56,6 +73,9 @@
   let mood = 0;
   let visualTime = 0;
   let frameVersion = 0;
+  let gridVersion = -1;
+  let shownX;
+  let shownZ;
   let drawnVersion = -1;
   let stopped = false;
   let overheadFocusX;
@@ -187,6 +207,8 @@
   }
 
   function gridObjects(data) {
+    if (gridVersion === frameVersion) return;
+    gridVersion = frameVersion;
     const key = JSON.stringify([data.run, data.grid, data.checkpoints]);
     if (staticKey === key) return;
     staticKey = key;
@@ -204,6 +226,7 @@
       if (!byModel.has(model)) byModel.set(model, []);
       byModel.get(model).push([at, angle]);
     };
+    const shelves = [];
     const checkpoints = new Set(data.checkpoints.map((at) => at.join(',')));
     for (const [row, line] of data.grid.entries()) {
       for (const [col, cell] of [...line].entries()) {
@@ -217,7 +240,7 @@
         if (cell === '#') {
           const horizontal = line[col - 1] === '#' || line[col + 1] === '#';
           const vertical = data.grid[row - 1]?.[col] === '#' || data.grid[row + 1]?.[col] === '#';
-          add('shelf', at, vertical && !horizontal ? Math.PI / 2 : 0);
+          shelves.push([col, row, vertical && !horizontal]);
         }
       }
     }
@@ -242,6 +265,8 @@
         staticNodes.add(batch);
       });
     }
+    addLowShelves(shelves);
+    addTallShelves(shelves, data.grid);
     // Reuse the store's tile GLB for the ceiling seen from eye level.
     const size = data.grid.length;
     const tile = models.get('floor_basic');
@@ -276,6 +301,95 @@
       }
     }
     roof.add(fixtures);
+  }
+
+  function addLowShelves(cells) {
+    const place = new T.Object3D();
+    const batch = (name, count) => {
+      const mesh = new T.InstancedMesh(...shelfParts[name], count);
+      mesh.userData.lowShelf = true;
+      staticNodes.add(mesh);
+      return mesh;
+    };
+    const base = batch('base', cells.length);
+    const tray = batch('tray', cells.length);
+    const goods = batch('goods', cells.length * 8);
+    cells.forEach(([x, z, turned], cell) => {
+      place.scale.setScalar(1);
+      place.rotation.y = 0;
+      place.position.set(x, .15, z);
+      place.updateMatrix();
+      base.setMatrixAt(cell, place.matrix);
+      place.position.y = .30;
+      place.updateMatrix();
+      tray.setMatrixAt(cell, place.matrix);
+      for (let i = 0; i < 8; i++) {
+        const seed = (x * 73 + z * 151 + i * 37) % 97;
+        const along = ((i % 4) - 1.5) * .22;
+        const across = i < 4 ? -.21 : .21;
+        const height = .10 + (seed % 5) * .025;
+        place.position.set(x + (turned ? across : along), .31 + height / 2,
+          z + (turned ? along : across));
+        place.rotation.y = turned ? Math.PI / 2 : 0;
+        place.scale.set(1, height, 1);
+        place.updateMatrix();
+        goods.setMatrixAt(cell * 8 + i, place.matrix);
+        // Pairs of neighbours share a product, like faced-up stock.
+        goods.setColorAt(cell * 8 + i,
+          goodsColors[(x * 5 + z * 3 + (i >> 1)) % goodsColors.length]);
+      }
+    });
+    for (const mesh of [base, tray, goods]) mesh.computeBoundingSphere();
+  }
+
+  function addTallShelves(cells, grid) {
+    const faces = [];
+    for (const [x, z] of cells) {
+      for (const [dx, dz] of Object.values(vectors)) {
+        const next = grid[z + dz]?.[x + dx];
+        if (next && next !== '#') faces.push([x, z, dx, dz]);
+      }
+    }
+    const place = new T.Object3D();
+    const batch = (name, count) => {
+      const mesh = new T.InstancedMesh(...shelfParts[name], count);
+      mesh.userData.tallShelf = true;
+      staticNodes.add(mesh);
+      return mesh;
+    };
+    const wall = batch('wall', cells.length);
+    cells.forEach(([x, z], i) => {
+      place.position.set(x, .58, z);
+      place.updateMatrix();
+      wall.setMatrixAt(i, place.matrix);
+    });
+    const lip = batch('lip', faces.length * 3);
+    const pack = batch('pack', faces.length * 12);
+    faces.forEach(([x, z, dx, dz], face) => {
+      place.rotation.y = Math.atan2(dx, dz);
+      for (let row = 0; row < 3; row++) {
+        const y = .12 + row * .34;
+        place.scale.setScalar(1);
+        place.position.set(x + dx * .51, y, z + dz * .51);
+        place.updateMatrix();
+        lip.setMatrixAt(face * 3 + row, place.matrix);
+        for (let i = 0; i < 4; i++) {
+          const seed = (x * 73 + z * 151 + dx * 11 + dz * 29 + row * 41 + i * 37 + 97) % 97;
+          const height = .17 + (seed % 4) * .025;
+          const side = (i - 1.5) * .235;
+          place.scale.set(.15 + (seed % 3) * .02, height, 1);
+          // The local X axis of a face turned towards (dx, dz) is (dz, -dx).
+          place.position.set(x + dx * .505 + dz * side, y + .018 + height / 2,
+            z + dz * .505 - dx * side);
+          place.updateMatrix();
+          const index = face * 12 + row * 4 + i;
+          pack.setMatrixAt(index, place.matrix);
+          pack.setColorAt(index,
+            goodsColors[(x * 5 + z * 3 + row * 2 + dx + (i >> 1) + 7) % goodsColors.length]);
+        }
+      }
+    });
+    for (const mesh of [wall, lip, pack]) mesh.computeBoundingSphere();
   }
 
   function easeGhost(data, elapsed) {
@@ -388,7 +502,10 @@
     previousTime = now;
     if (!frame || document.hidden) return;
     const data = frame;
-    if (data.paused && drawnVersion === frameVersion && !renderer.userData.needsSize) return;
+    const settled = shownX != null &&
+      Math.hypot(data.player.at[0] - shownX, data.player.at[1] - shownZ) < .004;
+    if (data.paused && settled && drawnVersion === frameVersion &&
+        !renderer.userData.needsSize) return;
     const required = [
       ...baseModels, ...data.items.map((item) => item.model),
       ...data.ghosts.map((ghost) => ghost.model), ...(data.customer ? [data.customer] : []),
@@ -413,7 +530,20 @@
       cueTime = visualTime;
     }
     const playerEntry = entity('actor:linh', 'linh');
-    const [px, pz] = data.player.at;
+    // Positions arrive unevenly over the platform channel. Glide towards the
+    // newest one so Linh and the camera never step or jitter.
+    const [toX, toZ] = data.player.at;
+    if (differentRun || data.reduced || shownX == null ||
+        Math.hypot(toX - shownX, toZ - shownZ) > 1.5) {
+      shownX = toX;
+      shownZ = toZ;
+    } else {
+      const glide = 1 - Math.exp(-24 * wallDt);
+      shownX += (toX - shownX) * glide;
+      shownZ += (toZ - shownZ) * glide;
+    }
+    const px = shownX;
+    const pz = shownZ;
     const win = data.player.victoryProgress ?? 0;
     const hit = data.player.defeatProgress;
     const bumpOrCollect = cue && visualTime - cueTime < (cue === 'blocked' ? .43 : .85);
@@ -510,7 +640,11 @@
     fog.color.copy(background);
     world.fog = first ? fog : null;
     boardTint.copy(neutral).lerp(haunted, mood);
-    for (const batch of staticNodes.children) tint(batch.material, boardTint);
+    for (const batch of staticNodes.children) {
+      tint(batch.material, boardTint);
+      if (batch.userData.tallShelf) batch.visible = first;
+      if (batch.userData.lowShelf) batch.visible = !first;
+    }
     roof.visible = first;
     if (first) {
       for (const batch of roof.children) tint(batch.material, boardTint);
@@ -579,6 +713,10 @@
     for (const batch of [...staticNodes.children, ...roof.children]) batch.dispose();
     fixtureMaterial.dispose();
     fixtureGeometry.dispose();
+    for (const [geometry, material] of Object.values(shelfParts)) {
+      geometry.dispose();
+      material.dispose();
+    }
     const resources = new Set();
     for (const asset of models.values()) {
       asset.root.traverse((node) => {

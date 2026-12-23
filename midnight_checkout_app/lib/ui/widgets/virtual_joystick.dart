@@ -3,6 +3,8 @@ import 'package:flutter/semantics.dart';
 
 import '../board/grid_motion.dart';
 import '../models/ui_models.dart';
+import '../theme/app_theme.dart';
+import 'mc_asset_image.dart';
 
 class VirtualJoystick extends StatefulWidget {
   const VirtualJoystick({
@@ -54,22 +56,18 @@ class _VirtualJoystickState extends State<VirtualJoystick> {
     }
   }
 
-  Widget _asset(String name) => Image.asset(
-        'assets/ui/joystick/joystick_$name.png',
-        fit: BoxFit.contain,
-        excludeFromSemantics: true,
-        filterQuality: FilterQuality.medium,
-      );
-
   @override
   Widget build(BuildContext context) {
     final d = widget.diameter, active = _pointer != null;
-    final controls = <(UiDirection, Alignment)>[
-      (UiDirection.up, const Alignment(0, -.80)),
-      (UiDirection.right, const Alignment(.80, 0)),
-      (UiDirection.down, const Alignment(0, .80)),
-      (UiDirection.left, const Alignment(-.80, 0)),
+    // Square keys around a square knob that follows the thumb.
+    final cell = d * .32, gap = d * .02;
+    const keys = <(UiDirection, String, int, int)>[
+      (UiDirection.up, 'up', 1, 0),
+      (UiDirection.right, 'right', 2, 1),
+      (UiDirection.down, 'down', 1, 2),
+      (UiDirection.left, 'left', 0, 1),
     ];
+    final held = _axis.value?.direction;
     return Semantics(
       label: widget.aiming ? 'Joystick ngắm đèn' : 'Joystick di chuyển',
       enabled: widget.enabled,
@@ -99,44 +97,62 @@ class _VirtualJoystickState extends State<VirtualJoystick> {
         child: AnimatedOpacity(
           opacity: widget.enabled
               ? (active
-                  ? MovementConfig.activeOpacity
-                  : MovementConfig.idleOpacity)
+                    ? MovementConfig.activeOpacity
+                    : MovementConfig.idleOpacity)
               : .42,
           duration: const Duration(milliseconds: 100),
           child: SizedBox.square(
-              dimension: d,
-              child: Stack(
-                clipBehavior: Clip.none,
-                fit: StackFit.expand,
-                children: [
-                  _asset('base'),
-                  if (active) _asset('glow'),
-                  for (var i = 0; i < controls.length; i++)
-                    Align(
-                        alignment: controls[i].$2,
-                        child: RotatedBox(
-                          quarterTurns: i,
-                          child: SizedBox.square(
-                              dimension: d * .26,
-                              child: _asset(
-                                _axis.value?.direction == controls[i].$1
-                                    ? 'arrow_active'
-                                    : 'arrow',
-                              )),
-                        )),
-                  AnimatedPositioned(
-                    duration: active
-                        ? Duration.zero
-                        : const Duration(milliseconds: 100),
-                    curve: Curves.easeOut,
-                    left: d * (.28 + _offset.dx * .29),
-                    top: d * (.28 + _offset.dy * .29),
-                    width: d * .44,
-                    height: d * .44,
-                    child: _asset('knob'),
+            dimension: d,
+            child: Stack(
+              clipBehavior: Clip.none,
+              fit: StackFit.expand,
+              children: [
+                for (final (direction, icon, col, row) in keys)
+                  Positioned(
+                    left: col * (cell + gap),
+                    top: row * (cell + gap),
+                    width: cell,
+                    height: cell,
+                    child: ColoredBox(
+                      color: held == direction
+                          ? AppColors.mint
+                          : AppColors.teal,
+                      child: Center(
+                        child: McIcon(
+                          icon,
+                          size: cell * .5,
+                          color: held == direction
+                              ? AppColors.inkDeep
+                              : AppColors.paper,
+                        ),
+                      ),
+                    ),
                   ),
-                ],
-              )),
+                Positioned(
+                  left: cell + gap,
+                  top: cell + gap,
+                  width: cell,
+                  height: cell,
+                  child: const ColoredBox(color: AppColors.tealDark),
+                ),
+                AnimatedPositioned(
+                  duration: active
+                      ? Duration.zero
+                      : const Duration(milliseconds: 100),
+                  curve: Curves.easeOut,
+                  left: d * (.39 + _offset.dx * .24),
+                  top: d * (.39 + _offset.dy * .24),
+                  width: d * .22,
+                  height: d * .22,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: widget.aiming ? AppColors.gold : AppColors.paper,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

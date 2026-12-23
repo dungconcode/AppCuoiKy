@@ -15,11 +15,15 @@ class MazeBoard3d extends StatefulWidget {
     required this.frame,
     required this.fallback,
     this.onLoadChanged,
+    this.flat = false,
   });
 
   final Map<String, Object?> frame;
   final Widget fallback;
   final VoidCallback? onLoadChanged;
+
+  /// Show [fallback] and release the WebView.
+  final bool flat;
 
   static bool get usesWebView =>
       !kIsWeb &&
@@ -59,6 +63,7 @@ class MazeBoard3dState extends State<MazeBoard3d> with WidgetsBindingObserver {
     super.initState();
     if (!MazeBoard3d.usesWebView) return;
     WidgetsBinding.instance.addObserver(this);
+    if (widget.flat) return;
     _pending = widget.frame;
     _initialize(_attempt);
   }
@@ -180,19 +185,21 @@ class MazeBoard3dState extends State<MazeBoard3d> with WidgetsBindingObserver {
 
   void retry() {
     if (!_failed) return;
-    setState(() {
-      _attempt++;
-      _controller = null;
-      _failed = false;
-      _ready = false;
-      _sending = false;
-      _presentedRun = null;
-      _lastPayload = null;
-      _requested.clear();
-      _pending = widget.frame;
-    });
+    setState(_reset);
     widget.onLoadChanged?.call();
     unawaited(_initialize(_attempt));
+  }
+
+  void _reset() {
+    _attempt++;
+    _controller = null;
+    _failed = false;
+    _ready = false;
+    _sending = false;
+    _presentedRun = null;
+    _lastPayload = null;
+    _requested.clear();
+    _pending = widget.frame;
   }
 
   void _releaseCanvas() {
@@ -209,7 +216,16 @@ class MazeBoard3dState extends State<MazeBoard3d> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(covariant MazeBoard3d oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (MazeBoard3d.usesWebView && !_failed) {
+    if (!MazeBoard3d.usesWebView) return;
+    if (oldWidget.flat != widget.flat) {
+      _timeout?.cancel();
+      if (!_failed) _releaseCanvas();
+      _reset();
+      if (!widget.flat) unawaited(_initialize(_attempt));
+      return;
+    }
+    if (widget.flat) return;
+    if (!_failed) {
       if (oldWidget.frame['run'] != widget.frame['run']) {
         _presentedRun = null;
         _startTimeout(_attempt);
@@ -261,7 +277,7 @@ class MazeBoard3dState extends State<MazeBoard3d> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (!MazeBoard3d.usesWebView) return widget.fallback;
+    if (!MazeBoard3d.usesWebView || widget.flat) return widget.fallback;
     final controller = _controller;
     if (controller == null || _failed) return const SizedBox.expand();
     return IgnorePointer(

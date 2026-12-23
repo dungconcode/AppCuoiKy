@@ -9,8 +9,7 @@ final midnightTheme = ThemeData.dark(useMaterial3: true).copyWith(
     brightness: Brightness.dark,
   ),
   textTheme: ThemeData.dark(useMaterial3: true).textTheme.apply(
-    fontFamily: 'Creepster',
-    fontFamilyFallback: const <String>['GrenzeGotisch'],
+    fontFamily: 'ChakraPetch',
   ),
   iconButtonTheme: const IconButtonThemeData(
     style: ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(48, 48))),

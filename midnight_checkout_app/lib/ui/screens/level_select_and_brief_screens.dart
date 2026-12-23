@@ -4,10 +4,11 @@ import '../models/ui_models.dart';
 import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/ui_assets.dart';
+import '../widgets/camera_fx.dart';
 import '../widgets/mc_asset_image.dart';
 import '../widgets/mc_glass.dart';
 
-/// Order Brief screen matching `Assets/01_screen_mockups/order_brief.png`.
+/// The customer's order slip, shown before the shift starts.
 class OrderBriefScreen extends StatelessWidget {
   const OrderBriefScreen({
     super.key,
@@ -28,50 +29,46 @@ class OrderBriefScreen extends StatelessWidget {
     final title = tr.localizeLevelTitle(level.levelNumber, level.title);
     final destination = tr.localizeDestination(level.destination);
     return Scaffold(
-      backgroundColor: AppColors.ink,
+      backgroundColor: AppColors.inkDeep,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                tr.orderBriefTag(level.levelNumber),
-                style: AppTypography.heading(12, color: AppColors.mint),
+              CameraTag(
+                name: 'CAM ${level.levelNumber.toString().padLeft(2, '0')}',
+                trailing: const CameraClock(),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 14),
               Text(
                 title,
-                style: AppTypography.heading(26, color: AppColors.light),
+                style: AppTypography.heading(28, color: AppColors.paper),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.receiptPaper,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: const Color(0xFF93B3A8),
-                      width: 1.6,
-                    ),
-                  ),
+                  color: AppColors.paper,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       if (level.isTwoPhase) ...<Widget>[
                         Text(
-                          tr.livingOrderTitle.toUpperCase(),
+                          tr.livingOrderTitle,
                           style: AppTypography.heading(
-                            12,
-                            color: AppColors.receiptBrown,
+                            20,
+                            color: AppColors.inkDeep,
                           ),
                         ),
                         if (level.customerId != null) ...<Widget>[
                           const SizedBox(height: 4),
                           Text(
                             '${tr.customerName(level.customerId!)}: “${tr.customerOrderLine(tr.localizeSkuList(level.normalItemSkus))}”',
-                            style: AppTypography.body(13, color: AppColors.ink),
+                            style: AppTypography.body(
+                              15,
+                              color: AppColors.teal,
+                            ),
                           ),
                         ],
                         const SizedBox(height: 10),
@@ -92,8 +89,8 @@ class OrderBriefScreen extends StatelessWidget {
                             final key = level.isTwoPhase
                                 ? level.normalItemSkus[i]
                                 : (i < level.itemAssetKeys.length
-                                    ? level.itemAssetKeys[i]
-                                    : 'bento');
+                                      ? level.itemAssetKeys[i]
+                                      : 'bento');
                             final label = level.isTwoPhase
                                 ? tr.livingOrderLine(tr.skuName(key), 1)
                                 : tr.localizeItemName(level.itemNames[i]);
@@ -108,7 +105,6 @@ class OrderBriefScreen extends StatelessWidget {
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: AppColors.goldLight,
-                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                     alignment: Alignment.center,
                                     child: Text(
@@ -140,29 +136,22 @@ class OrderBriefScreen extends StatelessWidget {
                         Container(
                           key: const Key('normal_order_warning_box'),
                           padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0x22B45309),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: const Color(0xFFB45309),
-                              width: 1.2,
-                            ),
-                          ),
+                          decoration: BoxDecoration(color: AppColors.gold),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               const Icon(
                                 Icons.warning_amber_rounded,
                                 size: 20,
-                                color: Color(0xFF92400E),
+                                color: AppColors.inkDeep,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   tr.normalOrderWarning,
                                   style: AppTypography.heading(
-                                    12,
-                                    color: const Color(0xFF78350F),
+                                    13,
+                                    color: AppColors.inkDeep,
                                   ),
                                 ),
                               ),
@@ -195,7 +184,6 @@ class OrderBriefScreen extends StatelessWidget {
                 key: const Key('order_brief_btn_back'),
                 label: tr.btnBack,
                 iconName: 'back',
-                variant: McButtonVariant.secondary,
                 onPressed: onBack,
               ),
             ],

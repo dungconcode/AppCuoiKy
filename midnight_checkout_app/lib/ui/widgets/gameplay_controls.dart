@@ -86,23 +86,25 @@ class _GameplayControlsDeckState extends State<GameplayControlsDeck> {
         final inset = constraints.maxWidth < 340
             ? 4.0
             : compact
-                ? 10.0
-                : 14.0;
-        final available = constraints.maxWidth -
+            ? 10.0
+            : 14.0;
+        final available =
+            constraints.maxWidth -
             2 * inset -
             joystickSize -
             (compact ? 12 : 16);
-        final actionWidth = (available / 3).clamp(48.0, compact ? 64.0 : 74.0);
-        final actionHeight = compact ? 66.0 : 74.0;
+        final deckWidth = available.clamp(150.0, 230.0);
+        const gap = 6.0;
+        final tileWidth = (deckWidth - gap) / 2;
+        final tileHeight = compact ? 52.0 : 60.0;
 
         return Padding(
           padding: EdgeInsets.symmetric(
             horizontal: inset,
             vertical: compact ? 6 : 8,
           ),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               VirtualJoystick(
                 diameter: joystickSize,
@@ -111,24 +113,25 @@ class _GameplayControlsDeckState extends State<GameplayControlsDeck> {
                 onInput: _steer,
                 onPulse: _pulse,
               ),
-              // Bottom-right: Flashlight, Sprint, Wait
-              Row(
+              Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   _FlashlightButton(
-                    width: actionWidth,
-                    height: actionHeight,
+                    width: deckWidth,
+                    height: tileHeight,
                     charges: snap.flashlightCharges,
                     maxCharges: snap.flashlightMaxCharges,
                     isOn: snap.flashlightOn,
                     isHolding: _holdingFlashlight,
-                    enabled: hauntedAbilitiesEnabled && snap.canToggleFlashlight,
+                    enabled:
+                        hauntedAbilitiesEnabled && snap.canToggleFlashlight,
                     label: _holdingFlashlight
                         ? AppStrings.of(widget.language).btnAimLight
                         : AppStrings.of(widget.language).btnFlashlight,
                     onActivate: widget.onToggleFlashlight,
                     onHoldStart: () {
-                      if (!hauntedAbilitiesEnabled || _holdingFlashlight) return;
+                      if (!hauntedAbilitiesEnabled || _holdingFlashlight)
+                        return;
                       widget.onJoystick(null);
                       final direction = _lastInput?.direction;
                       if (direction != null) widget.onAimFlashlight(direction);
@@ -158,40 +161,44 @@ class _GameplayControlsDeckState extends State<GameplayControlsDeck> {
                       if (!disabled) widget.onJoystick(_lastInput);
                     },
                   ),
-                  SizedBox(width: compact ? 6 : 8),
-                  _ActionTileButton(
-                    key: const Key('btn_sprint'),
-                    width: actionWidth,
-                    height: actionHeight,
-                    iconName: 'sprint',
-                    iconColor: AppColors.goldLight,
-                    label: AppStrings.of(widget.language).btnSprint,
-                    badgeText: snap.sprintState == UiSprintState.used
-                        ? '0'
-                        : snap.sprintState == UiSprintState.secondStep
+                  const SizedBox(height: gap),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _ActionTileButton(
+                        key: const Key('btn_sprint'),
+                        width: tileWidth,
+                        height: tileHeight,
+                        iconName: 'sprint',
+                        label: AppStrings.of(widget.language).btnSprint,
+                        badgeText: snap.sprintState == UiSprintState.used
+                            ? '0'
+                            : snap.sprintState == UiSprintState.secondStep
                             ? '1/2'
                             : '1',
-                    active: snap.sprintState == UiSprintState.armed ||
-                        snap.sprintState == UiSprintState.secondStep,
-                    enabled: hauntedAbilitiesEnabled &&
-                        !snap.isSlowed &&
-                        snap.canArmSprint,
-                    semanticLabel: AppStrings.of(widget.language).btnSprint,
-                    onTap: widget.onArmSprint,
-                  ),
-                  SizedBox(width: compact ? 6 : 8),
-                  _ActionTileButton(
-                    key: const Key('btn_wait'),
-                    width: actionWidth,
-                    height: actionHeight,
-                    iconName: 'wait',
-                    iconColor: AppColors.light,
-                    label: AppStrings.of(widget.language).btnWait,
-                    badgeText: '∞',
-                    active: false,
-                    enabled: !disabled && !snap.isSlowed && snap.canWait,
-                    semanticLabel: AppStrings.of(widget.language).btnWait,
-                    onTap: widget.onWait,
+                        active:
+                            snap.sprintState == UiSprintState.armed ||
+                            snap.sprintState == UiSprintState.secondStep,
+                        enabled:
+                            hauntedAbilitiesEnabled &&
+                            !snap.isSlowed &&
+                            snap.canArmSprint,
+                        semanticLabel: AppStrings.of(widget.language).btnSprint,
+                        onTap: widget.onArmSprint,
+                      ),
+                      const SizedBox(width: gap),
+                      _ActionTileButton(
+                        key: const Key('btn_wait'),
+                        width: tileWidth,
+                        height: tileHeight,
+                        iconName: 'wait',
+                        label: AppStrings.of(widget.language).btnWait,
+                        active: false,
+                        enabled: !disabled && !snap.isSlowed && snap.canWait,
+                        semanticLabel: AppStrings.of(widget.language).btnWait,
+                        onTap: widget.onWait,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -251,11 +258,10 @@ class _FlashlightButton extends StatelessWidget {
             width: width,
             height: height,
             iconName: 'flashlight',
-            iconColor:
-                highlighted ? AppColors.goldLight : const Color(0xFFD0F0EC),
             label: label,
-            badgeText: '$charges/$maxCharges',
+            badgeText: '$charges',
             active: highlighted,
+            gold: true,
           ),
         ),
       ),
@@ -269,9 +275,8 @@ class _ActionTileButton extends StatelessWidget {
     required this.width,
     required this.height,
     required this.iconName,
-    required this.iconColor,
     required this.label,
-    required this.badgeText,
+    this.badgeText,
     required this.active,
     required this.enabled,
     required this.semanticLabel,
@@ -281,9 +286,8 @@ class _ActionTileButton extends StatelessWidget {
   final double width;
   final double height;
   final String iconName;
-  final Color iconColor;
   final String label;
-  final String badgeText;
+  final String? badgeText;
   final bool active;
   final bool enabled;
   final String semanticLabel;
@@ -294,7 +298,7 @@ class _ActionTileButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: '$semanticLabel, $badgeText',
+      label: badgeText == null ? semanticLabel : '$semanticLabel, $badgeText',
       child: Opacity(
         opacity: enabled ? 1.0 : 0.42,
         child: GestureDetector(
@@ -304,7 +308,6 @@ class _ActionTileButton extends StatelessWidget {
             width: width,
             height: height,
             iconName: iconName,
-            iconColor: iconColor,
             label: label,
             badgeText: badgeText,
             active: active,
@@ -320,76 +323,62 @@ class _ActionTileSurface extends StatelessWidget {
     required this.width,
     required this.height,
     required this.iconName,
-    required this.iconColor,
     required this.label,
     required this.badgeText,
     required this.active,
+    this.gold = false,
   });
 
   final double width;
   final double height;
   final String iconName;
-  final Color iconColor;
   final String label;
-  final String badgeText;
+  final String? badgeText;
   final bool active;
+  final bool gold;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final ink = gold ? AppColors.inkDeep : AppColors.paper;
+    return Container(
       width: width,
-      height: height + 12,
+      height: height,
+      decoration: BoxDecoration(
+        color: gold ? AppColors.gold : AppColors.teal,
+        border: active ? Border.all(color: AppColors.paper, width: 3) : null,
+      ),
       child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
         children: <Widget>[
-          Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              color: active
-                  ? AppColors.teal.withValues(alpha: 0.85)
-                  : AppColors.actionBtnFill.withValues(alpha: 0.62),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: active ? AppColors.goldLight : AppColors.glassRim,
-                width: active ? 2.0 : 1.4,
-              ),
-            ),
+          Center(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                McIcon(iconName, size: width * 0.44, color: iconColor),
+                McIcon(iconName, size: 20, color: ink),
                 const SizedBox(height: 2),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.light,
-                  ),
+                  style: AppTypography.heading(13, color: ink),
                 ),
-                const SizedBox(height: 6),
               ],
             ),
           ),
-          Positioned(
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              decoration: BoxDecoration(
-                color: active ? AppColors.goldLight : AppColors.badgePillBg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.badgePillRim, width: 1.2),
-              ),
-              child: Text(
-                badgeText,
-                style: AppTypography.metric(12, color: AppColors.tealDark),
+          if (badgeText != null)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                color: gold ? AppColors.paper : AppColors.gold,
+                child: Text(
+                  badgeText!,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.metric(12, color: AppColors.inkDeep),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
